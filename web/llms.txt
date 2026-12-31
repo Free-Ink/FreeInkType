@@ -1,0 +1,29 @@
+# FreeInkType
+
+> {{comparison}}
+
+## SDK outlines
+
+The SDK outlines use an estimated {{saving}} less flash than uncompressed bitmaps at all 15 presets from 8 to 22 pt. The comparison covers font data alone and excludes code, reader tables and working memory. Compressing the bitmaps would change the result.
+
+The SDK scales lines and curves and draws a few rows at a time without FreeType or external RAM on the ESP32-C3. Adding a size requires no extra outlines. The browser specimen uses a separate, larger FreeInk Serif file.
+
+- [SDK outline downloads](https://font.ink/#files) include FreeInk Serif, FreeInk Sans and FreeInk Han.
+- [TTF to .inkfont converter](https://font.ink/convert/) converts one TrueType face locally into an SDK outline font for an SD card.
+
+## Standalone neural fonts
+
+Use the [FreeInkType CLI](https://github.com/Free-Ink/FreeInkType) for both neural methods. The [scalable sample and fixed-size tests](https://font.ink/#neural) show how they differ. The downloads and web converter above are for SDK outlines only.
+
+- [Scalable font guide](https://github.com/Free-Ink/FreeInkType/blob/main/docs/reader.md) covers scalable fonts. The small profile uses 543 KB for the four model files alone. Code, working memory and optional families are separate. The 10 families have 41,503 public mappings in all, including shared scripts, spaces and five ligatures. Family choice mainly affects Latin. The usual range is 17–46 px. Stroke shapes can differ from the source.
+- [Fixed-size font guide](https://github.com/Free-Ink/FreeInkType/blob/main/docs/watch.md) covers lossless compression of fixed-size system fonts. A model predicts each pixel from its neighbors and the encoder records the corrections. Across three collections, all 43,688 combinations of character, face and size matched the reference pixels and metrics.
+
+## SDK research and examples
+
+- [FreeInk for Web](https://font.ink/web/) demonstrates native text from the bundled FreeInk Han v4 file. The experimental JavaScript library supports Simplified Chinese, Traditional Chinese and Japanese regional forms. It cannot open files from the TTF converter.
+- [Research paper and interactive specimen](https://font.ink/) cover the outline engine, downloadable fonts and script atlas.
+- [Flash comparison](https://font.ink/#compression) includes a single-size baseline, the 15-size estimate and a separate Noto Sans SC comparison for FreeInk Han.
+- [When one pixel matters](https://font.ink/#distinct) explains how the compiler protects regional differences. Each of the 15,765 FreeInk Han drawings produced a distinct pixel pattern at every integer size from 17 to 47 px.
+- [Page turns on the ESP32-C3](https://font.ink/#turn-comparison) compares results with next-page preparation enabled for both formats.
+- [Outline quality](https://font.ink/#methods) shows how lossy compression can change stroke shapes.
+- The [whitepaper (PDF)](https://font.ink/FreeInkType.pdf) includes methods, figures and benchmark tables.

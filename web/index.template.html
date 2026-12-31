@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#f9f9f6">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<style>html{color-scheme:only light;background:#f9f9f6;color:#17181c}</style>
+<title>{{PAGE_TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<link rel="canonical" href="https://font.ink/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FreeInk Research">
+<meta property="og:url" content="https://font.ink/">
+<meta property="og:title" content="{{PAGE_TITLE}}">
+<meta property="og:description" content="{{DESCRIPTION}}">
+<meta property="og:image" content="https://font.ink/freeinktype.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{IMAGE_ALT}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{PAGE_TITLE}}">
+<meta name="twitter:description" content="{{DESCRIPTION}}">
+<meta name="twitter:image" content="https://font.ink/freeinktype.png">
+<meta name="twitter:image:alt" content="{{IMAGE_ALT}}">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="{{ICON}}">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "{{PAGE_TITLE}}",
+  "description": "{{DESCRIPTION}}",
+  "url": "https://font.ink/",
+  "image": "https://font.ink/freeinktype.png",
+  "author": {"@type": "Organization", "name": "FreeInk Research"},
+  "inLanguage": "en",
+  "encoding": {"@type": "MediaObject", "encodingFormat": "application/pdf", "contentUrl": "https://font.ink/FreeInkType.pdf"}
+}
+</script>
+<style>{{STYLE}}</style>
+</head>
+<body id="top">
+<a class="skip" href="#engine">Skip to the paper</a>
+<button class="skip js" id="skip-mode">Use your system font</button>
+<header>
+<a class="brand" href="#top"><img src="{{MARK}}" width="40" height="40" alt="">FreeInk Research</a>
+<nav aria-label="Sections">
+<a href="#neural">Neural</a><a class="js" href="#type">Outlines</a><a href="#files">Downloads</a><a class="converter-link" href="https://font.ink/convert/" aria-label="SDK converter for outline fonts">SDK converter</a><a href="https://font.ink/web/">Web</a><a href="#engine">Research</a>
+</nav>
+<a id="print" href="data:application/pdf;base64,{{PDF}}" download="FreeInkType.pdf" aria-label="Whitepaper — download FreeInkType PDF">Whitepaper</a>
+</header>
+<main>
+<section class="hero" aria-labelledby="wordmark">
+<h1 id="wordmark"><span>FreeInk<em>Type</em></span><svg id="title" aria-hidden="true"></svg></h1>
+<div class="opening" data-card="{{PUBLIC_COUNT}} visible characters in {{FULL_MB}} MB of outline data">
+<h2 data-easy="How small screens draw letters">Fonts for<br><em>embedded</em> devices</h2>
+<p data-easy="A tiny device can draw thousands of different letters.">Draw thousands of characters with compact outlines or <a href="#neural">neural fonts</a>.</p>
+<div class="links"><a class="read js" href="#type">Try the outlines</a><button id="eli5" class="js" type="button" data-eli5 aria-pressed="false">Just ELI5</button></div>
+</div>
+<figure id="proof" aria-label="A selection from FreeInk Serif">
+<figcaption class="spec-meta js"><span>FreeInk Serif</span><span id="position" aria-live="polite"></span></figcaption>
+<div id="spread" data-pages="{{SPREADS}}" role="group" aria-label="Select a character to explore its writing system"></div>
+<img class="static-spread" src="data:image/svg+xml;base64,{{FRONT}}" alt="FreeInk Serif in nine scripts">
+<div class="picker js"><span id="note">Select a character</span><button id="prev" aria-label="Previous nine characters">←</button><button id="next" aria-label="Next nine characters">→</button></div>
+</figure>
+<small class="type-note">These nine characters come from a separate {{SERIF_MB}} MB FreeInk Serif file. <span>This website draws its headings and body text live from .inkfont files.</span></small>
+<a href="#atlas" id="sampler" class="js" aria-label="Explore all 504 characters in the script atlas"></a>
+</section>
+
+<section id="neural" class="feature" aria-labelledby="neural-heading">
+<div class="section-head">
+<h2 id="neural-heading">Neural <em>fonts.</em></h2>
+<p>Use the standalone <a href="https://github.com/Free-Ink/FreeInkType">FreeInkType CLI</a> to build neural fonts on your computer. <span data-easy="A small program on the device draws the letters.">On the device, a C decoder draws the letters from the model.</span></p>
+</div>
+<div class="neural-comparison">
+<div class="neural-method">
+<div>
+<h3>Scalable <em>type</em></h3>
+<p data-easy="Make a letter bigger and the reader draws it again. A curve can look a little different from the original.">Readers can change the text size on any page. One model draws each letter on demand at the size they choose.</p>
+</div>
+<figure class="neural-sample">
+<div class="neural-live js">
+<canvas id="neural-preview" width="400" height="90" role="img" aria-label="Sample text drawn by the neural reader in the selected family">The neural reader draws the same text in ten selectable font families.</canvas>
+<div class="neural-controls">
+<label for="neural-family">Family</label>
+<select id="neural-family" aria-controls="neural-preview">
+<option value="0">Atkinson</option>
+<option value="1">Inter</option>
+<option value="2">Noto Sans</option>
+<option value="3">Alef</option>
+<option value="4">IBM Plex Sans</option>
+<option value="5">Literata</option>
+<option value="6">Bitter</option>
+<option value="7">Merriweather</option>
+<option value="8">Alegreya</option>
+<option value="9">Gentium</option>
+</select>
+<label><input type="checkbox" id="neural-bold" aria-controls="neural-preview">Bold</label>
+<label><input type="checkbox" id="neural-italic" aria-controls="neural-preview">Italic</label>
+<label><input type="checkbox" id="neural-smooth" aria-controls="neural-preview" checked>Web smoothing</label>
+</div>
+</div>
+<figcaption class="neural-static">The reader offers Atkinson, Inter, Noto Sans, Alef, IBM Plex Sans, Literata, Bitter, Merriweather, Alegreya and Gentium. The live sample requires JavaScript and WebAssembly.</figcaption>
+</figure>
+<div>
+<p class="caption" data-easy="Try changing the font. Latin letters change most. The ten fonts share many other letters, including the Korean syllables.">The smallest model fits <strong>10 families in {{MODEL_KB}} KB</strong>. Together they cover <strong>41,503 Unicode characters</strong>, including spaces and ligatures. The families share many scripts, including Han and Hangul.</p>
+<a class="read" href="https://github.com/Free-Ink/FreeInkType/blob/main/docs/reader.md">Build the C library →</a>
+</div>
+</div>
+<div class="neural-method">
+<div>
+<h3>Exact <em>pixels</em></h3>
+<p data-easy="Pick a size for your menu. The device puts every dot back in its place, even the one over the letter i.">Design a button label at 14 px and FreeInkType reproduces it pixel for pixel. The letters keep their spacing, so the label still fits.</p>
+</div>
+<figure class="pixel-test" aria-label="Fixed-size font test results">
+<div><span>43,688</span>glyphs tested</div>
+<div><span>0</span>pixels changed</div>
+</figure>
+<div>
+<p class="caption" data-easy="We checked three collections of fonts. Every letter looked the same and took up the same space as in the source font.">We tested three font collections after compression. Every letter, symbol and emoji matched the source font in shape and spacing. A letter tested at two sizes counts twice.</p>
+<a class="read" href="https://github.com/Free-Ink/FreeInkType/blob/main/docs/watch.md">Train a fixed-size font →</a>
+</div>
+</div>
+</div>
+</section>
+
+<section id="type" class="feature js" aria-labelledby="type-heading">
+<div class="section-head">
+<h2 id="type-heading">Try <em>your text.</em></h2>
+<p data-easy="Type your name or a word you know. Pick a letter to see its outline up close. This browser font has more characters than the one built into the reader.">Explore {{SERIF_COUNT}} characters in FreeInk Serif, the larger SDK outline font we use in the browser. Type a name, paste a line or enter a Unicode value. Switch to FreeInk Han to browse the reader’s {{KEYS}} characters for Chinese and Japanese.</p>
+</div>
+<div class="toolbar">
+<label>Font file
+<select id="face">
+<option value="0">FreeInk Serif</option><option value="1">FreeInk Sans</option><option value="2">FreeInk Han</option>
+</select></label>
+<div class="search"><label for="query">Type characters or a Unicode value</label>
+<div class="field"><input id="query" type="search" placeholder="Try Αθήνα, 한글 or U+00E6" maxlength="96" autocomplete="off" autocapitalize="off" spellcheck="false" dir="auto" aria-describedby="query-help"><button id="clear" aria-label="Clear search" hidden>×</button></div></div>
+<label>Jump to
+<select id="jump" aria-label="Jump to a character range"></select></label>
+</div>
+<figure id="typed" hidden>
+<div id="line" aria-hidden="true"></div>
+<figcaption>Characters appear in input order, without joining or mark positioning.</figcaption>
+</figure>
+<div class="workbench">
+<figure id="comparison">
+<div class="meta"><span id="selected-code" aria-live="polite"></span><span id="forms"></span></div>
+<div id="drawings"></div><span id="drawing-source"></span>
+<figcaption>Pick a character</figcaption>
+<div id="examples" data-chars="{{EXAMPLES}}" role="group" aria-label="Examples from this file"></div>
+</figure>
+<div class="browse">
+<div id="sheet" role="group" aria-label="Characters in this file" aria-describedby="query-help"></div>
+<div class="paging">
+<output for="query face jump" id="found" aria-live="polite" aria-atomic="true"></output>
+<button id="earlier" aria-label="Previous character page">←</button>
+<button id="later" aria-label="Next character page">→</button>
+</div>
+</div>
+</div>
+<p class="caption" id="query-help">Select a character to enlarge it. Move through the sheet with the arrow keys. The preview shows up to 48 characters.</p>
+<p class="caption" id="coverage"></p>
+</section>
+
+<section id="files" class="feature" aria-labelledby="files-heading">
+<div class="section-head">
+<h2 id="files-heading">Download <em>SDK outlines.</em></h2>
+<p data-easy="Pick Serif for books in many languages, Sans for menus, or Han to try different ways of writing Chinese and Japanese characters.">FreeInk Serif covers the most writing systems, including written Cantonese. FreeInk Sans supplies the interface text. FreeInk Han lets you compare Chinese and Japanese forms of the same character.</p>
+</div>
+<div class="file-list">
+<div><a download="FreeInkSerif.inkfont">FreeInkSerif.inkfont</a><span>Noto Serif Extended · four styles and companion faces</span><small>{{VISIBLE_0}} characters</small><small>{{DISPLAY_SIZE_0}}</small></div>
+<div><a download="FreeInkSans.inkfont">FreeInkSans.inkfont</a><span>Noto Sans Extended · four styles with regional Han</span><small>{{VISIBLE_1}} characters</small><small>{{DISPLAY_SIZE_1}}</small></div>
+<div><a download="FreeInkHan.inkfont">FreeInkHan.inkfont</a><span>Noto Sans CJK · Han, kana and related characters</span><small>{{VISIBLE_2}} characters</small><small>{{DISPLAY_SIZE_2}}</small></div>
+</div>
+<p class="caption" data-easy="We counted the characters you can see. The file also holds things like spaces.">Counts include visible characters in the regular style. File sizes include headers and indexes.</p>
+<div class="file-actions"><a href="https://font.ink/convert/">Convert a TTF to SDK outlines →</a><a class="js" id="license" download="Edition-LICENSE.txt">Download licenses ↓</a><a href="#credits" id="read-credits">Read credits and licenses</a><a href="#compression">Storage on the reader ↓</a></div>
+<p class="caption">These downloads and the converter are for SDK outlines only. For neural fonts, use the <a href="https://github.com/Free-Ink/FreeInkType">FreeInkType CLI</a>.</p>
+<p id="unavailable" class="caption">The interactive specimen and font downloads require JavaScript and WebAssembly. You can still read the paper, download its PDF and inspect the data below.</p>
+</section>
+
+<section id="atlas" class="feature js" aria-labelledby="atlas-heading">
+<div class="section-head">
+<h2 id="atlas-heading">A world <em>of letters.</em></h2>
+<p data-easy="Pick a letter to see which languages use it. Can you find two writing systems with similar shapes?">These 504 examples span 36 sets, from the curves of Sinhala to the syllable blocks of Hangul. Select a character to enlarge it and see the rest of its set.</p>
+</div>
+<div class="legend"><span>FreeInkSerif.inkfont</span><span>36 sets &nbsp; · &nbsp; 504 characters</span></div>
+<a class="skip" href="#engine">Skip the atlas</a>
+<div id="sets"></div>
+<p class="caption" data-advanced>The two Han sets show examples from the basic Han block (U+4E00–U+9FFF). {{SERIF_CJK}} supplies those drawings except for U+9FE1, from Noto Sans CJK. RIDIBatang supplies the Hangul syllables. FreeInk Serif also includes ten Indic faces with their layout tables. The atlas shows individual characters, so it won’t show how letters join or marks shift in running text.</p>
+<dialog id="detail" aria-labelledby="script-name">
+<div class="legend"><span>FreeInkSerif.inkfont</span><button id="close" aria-label="Close specimen">Close ×</button></div>
+<div id="focus-glyph"></div><output id="code"></output>
+<h3 id="script-name"></h3><div id="languages"></div>
+<div id="choices" role="group" aria-label="Inspect a character"></div>
+<button id="locate">Find on the character sheet ↑</button>
+<div class="legend"><button id="back">← Previous set</button><button id="forward">Next set →</button></div>
+</dialog>
+</section>
+<div class="paper">
+<aside aria-label="Paper sections"><a href="#engine">01 &nbsp; Scalable type</a><a href="#bench">02 &nbsp; Reader tests</a><a href="#gray">03 &nbsp; Shading</a><a href="#compression">04 &nbsp; Font storage</a><a href="#methods">05 &nbsp; Methods</a><a href="#edition">06 &nbsp; Reading samples</a></aside>
+
+<article>
+<section id="engine">
+<div class="label">§ 1 &nbsp; The FreeInk SDK outline engine</div>
+<h2>One outline, many sizes</h2>
+<p class="lead" data-easy="Imagine keeping a small, medium and large picture of every letter. Now imagine keeping just the shape of each letter and tracing it as big as you like.">Across 67 font families, one outline file per family used 72.7% less SD card space than six sizes of bitmap type.</p>
+<p data-advanced>The FreeInk SDK stores each letter as an outline of straight lines and curves. Its rasterizer scales that geometry to the requested size. A bitmap font stores a separate image of each letter for every size.</p>
+<p data-easy="The reader checks how wide each letter will be, figures out which words fit on a line, then draws the page.">The reader first looks up widths so it can wrap the words into lines. Then it draws the letters the page needs, a few rows at a time. That lets an ESP32-C3 display antialiased text without FreeType or external RAM.</p>
+<p data-easy="Many characters share parts. FreeInk stores those parts once, like building blocks you can use again and again.">FreeInk Han saves space by sharing parts of characters. The compiler checks whether sharing made two different forms look identical. <a href="#distinct">Sometimes the difference is one pixel.</a></p>
+<p data-easy="Choose Sans or Serif for Latin text. Change the size and the reader draws each letter again from its outline.">The built-in font pairs Sans with four Latin Serif styles. In <i>café</i>, the accent and the letter can be stored separately. The reader draws them together at the size you choose. Both families share the same spacing and use Sans for other scripts.</p>
+<p data-advanced>We drew every character in the built-in regular face at each size from 8 to 47 px. Of {{BUILTIN_COUNT}} code points, {{PUBLIC_COUNT}} produced visible characters. We excluded {{PRIVATE_COUNT}} internal forms used to shape text and {{BLANK_COUNT}} entries with no visible ink. The {{SERIF_MB}} MB FreeInk Serif file in the browser is a separate collection.</p>
+<h3 data-easy="Try making the letters bigger">From outlines to pixels</h3>
+<p data-easy="Move the slider. Then choose “Inspect pixels” to see the tiny squares that make up a letter.">Resize “Library” and switch between Serif and Sans. Select “Inspect pixels” to see how the reader shades the edges of a letter.</p>
+<figure id="specimen">
+<div class="meta"><span id="filename">FreeInkType</span><button id="pixels" type="button" class="js" aria-pressed="false">Inspect pixels</button></div>
+<div id="plot"><svg id="word-view" role="img" hidden></svg><canvas id="letter" role="img" aria-label="Library"></canvas><span id="fallback">Library</span></div>
+<div id="letters" class="js" role="group" aria-label="Language of the sample">
+<button data-word="Library" data-lang="en" data-ch="y" aria-pressed="true">English</button>
+<button data-word="Biblioteca" data-lang="es" data-ch="a">Spanish</button>
+<button data-word="Bókasafn" data-lang="is" data-ch="ó">Icelandic</button>
+<button data-word="Knihovna" data-lang="cs" data-ch="v">Czech</button>
+<button data-word="Библиотека" data-lang="ru" data-ch="б">Russian</button>
+<button data-word="Βιβλιοθήκη" data-lang="el" data-ch="ή">Greek</button>
+</div>
+<div class="controls js"><button id="family" aria-label="Switch between serif and sans serif">Serif ⇄</button>
+<select id="weight" aria-label="Type style"><option>Regular</option><option>Bold</option><option>Italic</option><option>Bold italic</option></select>
+<input type="range" min="12" max="64" value="52" aria-label="Type size in pixels per em" id="size"><output for="size">52 px</output></div>
+<figcaption id="status">Static reading mode · System typography</figcaption>
+<a class="read" href="#edition">Compare ten translations ↓</a>
+</figure>
+<p data-easy="When a line covers only part of a square, the reader colors it gray. That makes curves look smoother.">At the edge of a stroke, the renderer measures how much of each pixel lies inside the letter. It records that coverage in four shades. A single byte holds four pixels.</p>
+<h3 data-easy="How much room does that save?">67 font families on an SD card</h3>
+<p data-easy="We packed the same 67 font families onto a memory card two ways. Saving the shapes took 72.7% less space than saving pictures at six sizes.">We measured a separate catalog of 67 families on an SD card. Both versions contained the same families.</p>
+<figure class="chart"><figcaption>SD card storage · 67 font families · decimal MB</figcaption>
+<div class="bar"><span>Six bitmap sizes</span><b>934.2</b></div><div class="track"><i style="width:100%"></i></div>
+<div class="bar"><span>One outline file per family</span><b>254.6</b></div><div class="track"><i style="width:27.25%"></i></div>
+<p class="caption">Replacing the six bitmap sizes with scalable outlines freed 679.6 MB on the card.</p></figure>
+</section>
+<div id="bench">
+<section id="shades">
+<div class="label">§ 2 &nbsp; ESP32-S31 · FreeInk Serif</div>
+<h2 data-easy="Do smoother letters take longer?">Drawing in sixteen shades</h2>
+<p class="lead" data-easy="Gray dots soften the edges of letters. On one test page, drawing with 16 shades took {{SIXTEEN_MS}} milliseconds. With four shades it took {{FOUR_MS}}. A millisecond is a thousandth of a second.">The reader drew a multilingual page in {{SIXTEEN_MS}} ms at sixteen shades, up from {{FOUR_MS}} ms at four. On both the reading page and the character grid, the difference was less than 1 ms.</p>
+<p data-easy="We timed the drawing step alone. The screen still needs time to show the new page.">We used one {{S31_READER}}. We timed a {{TESTED_MB}} MB FreeInk Serif file and stopped the timer before the screen refreshed. For the {{TESTED_SERIF}} characters in that test, the current {{SERIF_MB}} MB file produced the same 29 px masks at both shade settings.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="ESP32-S31 drawing times in four and sixteen shades" data-advanced><table><caption>ESP32-S31 · median drawing time (ms) · screen refresh excluded</caption>
+<thead><tr><th>Sample</th><th>4 shades</th><th>16 shades</th></tr></thead><tbody>{{SHADES}}</tbody></table></div>
+<p class="caption" data-advanced>Each cell gives the median of 20 draws without a glyph cache. Both pages include clearing and filling a 684 × 1,216 pixel image. The reading page pairs prose with the word “library” in ten languages. The atlas page shows 504 characters in 36 sets.</p>
+<p data-advanced>The last five rows time glyph lookup and drawing at 29 px. The numbers beside the names count individual glyphs. These batches skip page layout and word shaping.</p>
+<div class="downloads"><a href="data:text/csv;base64,{{SHADES_CSV}}" download="esp32-s31-render.csv" aria-label="Download ESP32-S31 FreeInk Serif drawing times as CSV">ESP32-S31 · 280 drawing times ↓</a></div>
+</section>
+<section id="turn-comparison"><div class="label">ESP32-C3 · Page turns with SD card fonts</div>
+<h2 data-easy="What makes pages turn faster?">A check against bitmaps</h2>
+<p class="lead" data-easy="A reader can get the next page ready while you read. That head start made a big difference in our tests.">After switching to FreeInkType and preparing the next page in advance, the reader took <span class="range">{{STOCK_RANGE}}</span> less time to turn pages in three books. How much came from the font?</p>
+<p data-easy="When both versions got a head start, page turns took about the same time in three books. FreeInk was faster on a test page packed with Japanese characters.">We repeated the test with the same preparation enabled for bitmaps. Median page times were within {{MAX_GAP}} on those books. In a separate stress test, dense kanji took {{KANJI_GAIN}} less time with FreeInkType.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="ESP32-C3 change in median page time with FreeInkType" data-advanced><table><caption>ESP32-C3 · change in median page time at 14 pt · lower is better</caption><thead><tr><th>Book</th><th>vs. standard<br>reader</th><th>vs. prepared<br>bitmaps</th></tr></thead><tbody>{{SD_TURNS}}</tbody></table></div>
+<p class="caption" data-advanced>We tested one {{C3_READER}}. Each run includes 10 or 11 draws through the display update, excluding long refreshes. We waited 1.6 seconds after each press. The Japanese novel was Natsume Soseki’s <i>I Am a Cat</i>.</p>
+<h3 data-advanced>Trading memory for time</h3>
+<p data-advanced>The standard reader uses bitmaps. The other two builds prepare the next page while you read. A glyph cache typically uses up to 28 KB. A compressed page takes another 8 to 24 KB. The reader can discard either when memory runs low.</p>
+<div class="downloads" data-advanced><a href="data:text/csv;base64,{{TURNS}}" download="esp32-c3-sd-turns.csv" aria-label="Download ESP32-C3 relative page times as CSV">ESP32-C3 · Relative page times ↓</a></div>
+<h3 id="chapters" data-easy="What happens when you open a chapter?">Opening a chapter on the ESP32-S3</h3>
+<p data-easy="First the reader works out where the lines break. We timed how long it took to get a chapter ready on another reader.">We measured the time to open a chapter on one {{S3_READER}}. The desktop fonts (TTF) included OpenType files for Japanese. The full version drew each letter to measure it. The widths version read measurements directly. The subset version also trimmed the Japanese font to the same characters as the .inkfont file.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="ESP32-S3 chapter layout with desktop fonts and FreeInk" data-advanced><table><caption>ESP32-S3 · mean seconds until the chapter was ready</caption><thead><tr><th>Book</th><th>TTF<br>full</th><th>TTF<br>widths</th><th>TTF<br>subset</th><th>FreeInk<br>.inkfont</th></tr></thead><tbody>{{CHAPTERS}}</tbody></table></div>
+<p class="caption" data-advanced>Timing began when the reader opened. We tested each condition twice. Dashes mark untested combinations. Scheduling also differed between builds.</p>
+<p data-easy="With FreeInk, the chapter in Latin letters took {{LATIN_CHAPTER}} seconds and the Hindi chapter took {{HINDI_CHAPTER}} seconds. We tried each twice.">With .inkfont, the Latin chapter took {{LATIN_CHAPTER}} seconds and the Hindi chapter took {{HINDI_CHAPTER}}. The Japanese novel’s chapter took {{NOVEL_SUBSET}} seconds with the desktop subset and {{NOVEL_INK}} seconds with .inkfont.</p>
+<div class="downloads" data-advanced><a href="data:text/csv;base64,{{OPEN}}" download="esp32-s3-chapter-open.csv" aria-label="Download ESP32-S3 chapter opening times as CSV">ESP32-S3 · Chapter opening ↓</a></div>
+</section>
+</div>
+<section id="gray"><div class="label">§ 3 &nbsp; ESP32-C3 · Built-in rendering</div>
+<h2 data-easy="Skip the empty space">Shading a page in 10 KB</h2>
+<p class="lead" data-easy="Most of a book page is blank. On our test page, only about 7 out of every 100 dots had ink. The reader only had to remember shades for those dots.">Only 26,942 of the 384,000 pixels on our sample page carried ink. Recording shades for those pixels takes about a fifth of the space of a full grayscale plane.</p>
+<p data-easy="Slide to the right to add more ink. Watch how much memory the reader needs.">The black-and-white image already tells us where the ink is. Each mark can be black or one of two grays. Five marks have 243 possible combinations, so they fit in one byte.</p>
+<div class="calc"><div class="label">Grayscale workspace · 800 × 480 pixels</div>
+<div class="result"><strong id="amount">10</strong> KB <span id="method">Packed shades with transfer strip</span></div>
+<label for="density">Marked pixels <output id="marks">26,942</output></label><input class="js" type="range" min="1" max="384000" value="26942" id="density">
+<div class="track"><i id="meter" style="width:20.81%"></i></div>
+<div class="scroll" data-advanced><table id="workspace">
+<caption>Estimated workspace in KB</caption>
+<thead><tr><th scope="col">Storage</th><th scope="col">This page</th><th scope="col">At 217,000 marks</th></tr></thead>
+<tbody>
+<tr><th scope="row">Packed shades</th><td id="packed-shades">5.4</td><td>43.4</td></tr>
+<tr><th scope="row">Transfer strip</th><td>4.6</td><td>4.6</td></tr>
+<tr><th scope="row">Packed total</th><td id="packed-total">10</td><td>48</td></tr>
+<tr><th scope="row">Full plane</th><td>48</td><td>48</td></tr>
+</tbody></table></div>
+<p class="caption" data-easy="Once the page has more than 217,000 ink dots, remembering a shade for every dot takes less memory.">Above 217,000 marks a full plane uses less memory. Both methods also need the base image and glyph cache. The reader checks available RAM before choosing.</p></div>
+
+<h3 id="results" data-easy="What about pages full of characters?">60 page turns with built-in Han</h3>
+<p data-easy="We turned 60 pages of shuffled characters. FreeInk Han finished every turn faster than the other drawing method we tested. Neither version prepared the next page ahead of time.">FreeInk Han shortened all 60 page turns against a library of shared strokes. Both builds drew the same shuffled characters on the ESP32-C3 at 12 pt (25 px) with antialiasing. We turned off next-page preparation to test the drawing work directly.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="ESP32-C3 change in drawing and page times with built-in Han" data-advanced><table><caption>ESP32-C3 · median change per page vs. shared strokes</caption>
+<thead><tr><th>Language</th><th>Black &amp; white<br>drawing</th><th>Gray<br>drawing</th><th>Total<br>time</th></tr></thead><tbody>{{HAN}}</tbody></table></div>
+<p class="caption" data-advanced>Two trials per language, with ten turns each after the first. We calculated the percentage change for each matching page, then took the median. Negative values mean less time.</p>
+<p data-advanced>The first pass draws the base image. The gray pass shades the edges. Total time includes the display update and cleanup, which can overlap drawing. These shuffled pages stress the renderer more than ordinary prose.</p>
+<div class="downloads" data-advanced><a href="data:text/csv;base64,{{HAN_CSV}}" download="esp32-c3-han-turns.csv" aria-label="Download ESP32-C3 percentage changes for 60 built-in Han turns as CSV">ESP32-C3 · 60 built-in Han comparisons ↓</a></div>
+</section>
+<section id="compression">
+<div class="label">§ 4 &nbsp; ESP32-C3 · SDK outline storage</div>
+<h2>How {{PUBLIC_COUNT}} characters fit</h2>
+<p class="lead" data-easy="The reader offers 15 sizes. Each one uses the same shapes. Adding a size takes no extra space in the font file.">The reader’s size menu offers 15 presets from 8 to 22 pt. The SDK draws each size from the same outlines. Adding a new size requires no extra font data.</p>
+<figure class="chart" id="bitmap-study">
+<figcaption>Font storage for the same {{PUBLIC_COUNT}} characters</figcaption>
+<div class="bar"><span>Bitmaps · 15 presets</span><b>{{ALL_MB}} MB</b></div><div class="track"><i style="width:100%"></i></div>
+<div class="bar"><span>Bitmaps · 12 pt only</span><b>{{SINGLE_MB}} MB</b></div><div class="track"><i style="width:{{SINGLE_WIDTH}}"></i></div>
+<div class="bar"><span>FreeInk · scalable</span><b>{{FULL_MB}} MB</b></div><div class="track"><i style="width:{{FULL_WIDTH}}"></i></div>
+<p class="caption" data-easy="The long bar shows how much room we estimate pictures would take at all 15 sizes. The shortest bar shows the space our drawing instructions use.">FreeInk saves an estimated {{DELTA_MB}} MB, or <span class="saving">{{BITMAP_REDUCTION}}</span>, across the 15 presets. Even against a single 12 pt bitmap font, it uses {{SINGLE_REDUCTION}} less flash. That averages {{PER_CHARACTER}} KB per 1,000 visible characters.</p>
+</figure>
+<p data-advanced>The bitmap estimate counts one regular drawing per character, four pixels per byte, plus a header, metrics and an index for each size. Compression could reduce it. The {{FONT_DATA_KB}} KB of outline data includes additional styles and regional forms.</p>
+<h3 data-advanced>Comparing Noto Sans SC</h3>
+<div class="scroll" data-advanced><table id="han-formats">
+<caption>The same {{KEYS}} Han and kana character codes in each row</caption>
+<thead><tr><th scope="col">Format</th><th scope="col">Font data</th></tr></thead>
+<tbody>
+<tr><th scope="row">Bitmaps, all 15 sizes</th><td>{{SC_ALL}} MB</td></tr>
+<tr><th scope="row">Bitmaps, 12 pt only</th><td>{{SC_SINGLE}} MB</td></tr>
+<tr><th scope="row">TrueType subset</th><td>{{TTF_MB}} MB</td></tr>
+<tr><th scope="row">WOFF2 subset</th><td>{{WOFF_MB}} MB</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">FreeInk Han</th><td>{{REGIONAL_MB}} MB</td></tr></tfoot>
+</table></div>
+<p class="caption" data-advanced>We used Noto Sans SC Regular for the first four rows and removed hinting and layout tables from both outline subsets. FreeInk Han includes regional forms and uses lossy compression. It takes {{TTF_SAVED}} less space than TrueType and {{WOFF_SAVED}} less than WOFF2.</p>
+<details class="references" data-advanced><summary>How large are the original fonts?</summary>
+<div class="scroll"><table><caption>Full files · decimal MB</caption><thead><tr><th>Font</th><th>Mappings</th><th>Size</th></tr></thead><tbody>
+<tr><th scope="row">SF Compact Rounded</th><td>{{ROUNDED_MAPS}}</td><td>{{ROUNDED_SIZE}} MB</td></tr>
+<tr><th scope="row">Noto Sans Regular</th><td>{{REGULAR_MAPS}}</td><td>{{REGULAR_SIZE}} MB</td></tr>
+<tr><th scope="row">Noto Sans JP</th><td>{{JP_MAPS}}</td><td>{{JP_SIZE}} MB</td></tr>
+<tr><th scope="row">Noto Sans SC</th><td>{{SC_MAPS}}</td><td>{{SC_SIZE}} MB</td></tr>
+</tbody></table></div>
+<p class="caption">These files cover different scripts and features. The Japanese and Simplified Chinese files contain variable weights. Unicode mappings can include invisible characters, which we exclude from FreeInk’s visible count.</p>
+</details>
+<h3 id="breakdown">Inside the built-in font</h3>
+<p data-easy="Chinese, Japanese and Korean share almost half the space in the built-in font.">Chinese, Japanese and Korean account for {{CJK_KB}} KB. Other scripts, styles and font tables use {{OTHER_FONT_KB}} KB. The rasterizer shares {{SHARED_KB}} KB of tables. Adding the reader’s own {{READER_TABLES_KB}} KB brings the total to {{WITH_READER_KB}} KB.</p>
+<div id="distinct">
+<h3>When one pixel matters</h3>
+<p data-easy="Look closely at 宣. At one small size, just one dot in the top row tells the Japanese and Simplified Chinese versions apart.">At 17 px, a single pixel sets the Japanese form of <img class="han-letter" src="data:image/svg+xml;base64,{{PAIR_0}}" alt="宣"> apart from the Simplified Chinese form. That pixel sits in the top row. It’s light gray in Japanese and white in Simplified Chinese.</p>
+<p data-easy="When we reused parts, that dot disappeared. Our program compared the pictures dot by dot, caught the problem and saved separate shapes for this pair and two others.">Sharing outlines erased that difference. It also merged the two forms of <img class="han-letter" src="data:image/svg+xml;base64,{{PAIR_1}}" alt="亨"> at 17 px and <img class="han-letter" src="data:image/svg+xml;base64,{{PAIR_2}}" alt="臼"> at 18 px. The compiler kept separate contours for all six drawings at a cost of <strong>{{REPAIR_COST_KB}} KB</strong>.</p>
+<p data-easy="We checked again. All {{DRAWINGS}} drawings stayed different at every size we tested from {{FORMS_FROM}} to 47 pixels.">We tested the result in {{MASK_CHECKS}} renders. All {{DRAWINGS}} regional drawings had distinct pixel patterns at every size from {{FORMS_FROM}} to 47 px.</p>
+</div>
+<h3 data-advanced>FreeInk Han · {{KEYS}} characters in {{REGIONAL_KB}} KB</h3>
+<p data-advanced>We tested two encodings on {{BENCHMARK_KEYS}} characters with {{BENCHMARK_DRAWINGS}} regional drawings. FreeInk Han used {{SAVED_KB}} KB less flash ({{SAVING}}) than the shared stroke library.</p>
+<figure class="chart" id="storage" data-advanced>
+<figcaption>{{BENCHMARK_KEYS}} characters · KB in flash</figcaption>
+<div class="bar"><span>Shared stroke library</span><b>{{STROKE_LIBRARY_KB}}</b></div><div class="track"><i style="width:100%"></i></div>
+<div class="bar"><span>FreeInk Han</span><b>{{BENCHMARK_KB}}</b></div><div class="track"><i style="width:{{RATIO}}"></i></div>
+<p class="caption">The library saves space by sharing groups of strokes. FreeInk Han also reuses component placements. Regional forms share instructions for common parts and keep separate instructions for regional details. This compression is lossy. The comparison below shows where pixels changed.</p>
+</figure>
+<h3 data-easy="The same words can look different">Chinese, Japanese and Korean in flash</h3>
+<p data-advanced>The regional bank covers {{REGIONAL_HAN}} Han characters. This set includes the Han in GB2312 (Simplified Chinese), JIS X 0208 (Japanese) and Big5 level 1 (Traditional Chinese), plus additional Han characters. The other {{RELATED}} keys include hiragana, katakana, Bopomofo and punctuation.</p>
+<p>A reader can switch between Simplified Chinese, Traditional Chinese and Japanese forms while keeping the text of the book intact. {{DIFFERENT}} characters have three distinct forms. <button id="regional-example" class="js">Compare six examples ↑</button></p>
+<p data-advanced>The built-in font also covers all {{HANGUL}} modern Hangul syllables, numbered lists and written Cantonese, including 嘅, 佢, 咗 and 喺.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="ESP32-C3 built-in font data" data-advanced><table id="banks">
+<caption>ESP32-C3 built-in font data · KB in flash</caption>
+<thead><tr><th>Font bank</th><th>Coverage</th><th>KB</th></tr></thead>
+<tbody>
+<tr><th scope="row">Han and kana</th><td>{{KEYS}} keys</td><td>{{REGIONAL_KB}}</td></tr>
+<tr><th scope="row">Korean Hangul</th><td>{{HANGUL}} syllables</td><td>{{HANGUL_KB}}</td></tr>
+<tr><th scope="row">Signs and Cantonese</th><td>{{PRINT_SIGNS}} drawings</td><td>{{PRINT_KB}}</td></tr>
+</tbody><tfoot><tr><th colspan="2" scope="row">All three banks</th><td>{{CJK_KB}}</td></tr></tfoot>
+</table></div>
+<p class="caption" data-advanced>The three banks use {{CJK_KB}} KB of font data in flash, including the Han directory. The total excludes code, RAM, shared tables and unrelated data.</p>
+<details class="technical" data-advanced><summary>How the component fit works</summary>
+<p>The FreeInkHan.inkfont download includes a header and index, bringing it to {{HAN_KB}} KB. The larger FreeInk Serif collection covers all {{BASIC}} characters in the basic Han block.</p>
+<p>The compiler makes two passes. First it groups repeated shapes. FreeInk Han uses {{COMPONENTS}} shared components, {{CURVES}} curves and {{PROGRAMS}} short programs that describe how to draw recurring parts.</p>
+<p>The second pass refines placements in steps of {{GRID}}/1000 of an em. It balances file size against how far a stroke edge moves and whether strokes still meet.</p>
+<p>The compiler compares each compressed drawing with the original drawings that fit the same pixel box. Across 17, 23, 29 and 47 px combined, it must be closer to its own source than to any other, measured by differences in pixel coverage. A second check looks at each reading size separately. If two regional forms lose their last visible difference, the compiler restores their contours and checks again.</p>
+<p>The reader measures the line first, then draws curves in horizontal bands. The built-in decoder uses {{SCRATCH_KB}} KB of static scratch space. The rasterizer uses {{BAND_KB}} KB for twelve rows or {{ROW_KB}} KB for one row, separate from the output pixels.</p>
+<p>Keeping the same {{DRAWINGS}} regional drawings as raw 2-bit rectangles at just 29 px would take {{BITMAP_KB}} KB. The host packed four pixels per byte and rounded each rectangle up to a whole byte, without bitmap compression or indexes.</p>
+<h3>A drawing on demand</h3>
+<p>The ESP32-C3 can read the full {{SERIF_MB}} MB Serif file without external RAM. It keeps five indexes in flash ({{SERIF_INDEXES_KB}} KB before alignment) and reads outlines from the SD card as needed. Eight contours share a starting offset. The reader adds up to seven lengths to find the one it needs, then reads up to about 0.5 KB per contour.</p>
+<p>The version 4 Han file uses a {{INDEX_KB}} KB component index to locate blocks in a {{PAYLOAD_KB}} KB payload. The largest block is about {{BLOCK_KB}} KB. The file and built-in bank produced identical masks and metrics in {{HOST_RENDERS}} checks across all keys, three regions and every size from 8 to 47 px.</p>
+<h3>Opening the file twice</h3>
+<p>In a separate SD test of {{BENCHMARK_KEYS}} characters on the ESP32-C3, the reader copied a {{TESTED_INDEX_KB}} KB index into an existing flash cache. Reading and validating the index took {{FIRST_OPEN}} ms. The next time we opened the file it took {{REOPEN}} ms, without copying the index from the card.</p>
+<p>Each run visited all {{BLOCKS}} nonempty blocks in shuffled order and produced the same checksum across {{MASKS}} masks at 25 px. The test used {{CARD_SCRATCH_KB}} KB of static workspace. These timings cover opening the index. Page turns and chapter layout have their own measurements above.</p>
+</details>
+</section>
+<section id="methods">
+<div class="label">§ 5 &nbsp; Methods</div>
+<details id="fit">
+<summary><span data-ink data-easy="Compare the drawings up close">Source and fitted outlines at 29 px</span></summary>
+<p data-easy="The top picture shows the original letters. The bottom one shows what the reader draws from the smaller file.">These two lines compare the original Noto Sans SC outlines with FreeInk Han on the same 29 px grid. The detail enlarges the first character of line two.</p>
+<figure id="han-proof">
+<div class="proof-key"><span>Simplified Chinese · 29 px</span><span>U+6C7D</span></div>
+<div class="proof-row">
+<div><span class="label">Source</span><b>Noto Sans SC</b></div>
+<img class="proof-text" src="data:image/svg+xml;base64,{{TEXT_0}}" width="174" height="70" lang="zh-Hans" alt="清晨的图书馆 / 汽车驶过小桥">
+<img class="proof-detail" src="data:image/svg+xml;base64,{{DETAIL_0}}" width="116" height="116" alt="Enlarged source mask of 汽">
+</div>
+<div class="proof-row">
+<div><span class="label">Compressed</span><b>FreeInk Han</b></div>
+<img class="proof-text" src="data:image/svg+xml;base64,{{TEXT_1}}" width="174" height="70" lang="zh-Hans" alt="清晨的图书馆 / 汽车驶过小桥">
+<img class="proof-detail" src="data:image/svg+xml;base64,{{DETAIL_1}}" width="116" height="116" alt="Enlarged fitted mask of 汽">
+</div>
+<figcaption class="caption" data-easy="Look at the long line that bends down on the right. In the bottom picture, a row of gray dots is missing along its lower edge.">Follow the long horizontal stroke that turns down on the right. Its lower edge loses a row of gray pixels. Absolute changes total {{DETAIL_DELTA}} units, or {{DETAIL_CHANGE}} of the {{DETAIL_SOURCE}} source units. The fitted glyph carries {{DETAIL_FIT}} units.</figcaption>
+</figure>
+<h3 id="ink-change" data-easy="Can people still tell the letters apart?">How the fit changes the ink</h3>
+<p class="lead" data-easy="A computer can spot a difference of one dot. A person reading a book might miss it. We still need people to check how easy the letters are to read.">Across all {{DRAWINGS}} drawings at the four fitting sizes, absolute changes in pixel coverage totaled {{CHANGE}} of the source ink.</p>
+<p data-advanced>Each 2-bit pixel carries 0 to 3 units of ink. At 17, 23, 29 and 47 px, we added the absolute difference at every pixel and divided by the total source ink. That gives {{ABSOLUTE}} units of change over {{SOURCE_INK}} source units. Net ink measures additions minus removals.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Change in Han coverage" data-advanced><table id="quality"><caption>Changes relative to source ink · all drawings</caption>
+<thead><tr><th>Size</th><th>Absolute change</th><th>Net ink change</th></tr></thead><tbody>{{QUALITY}}</tbody></table></div>
+<p class="caption" data-advanced>The 36 other sizes span 8–47 px and exclude the four fitting sizes. The last row singles out 25 px, the size used in the built-in Han timing test. Each group pools coverage before division.</p>
+<p data-advanced>Moving a black pixel onto white paper removes three units and adds three. That makes six units of absolute change and zero net change. Neither figure measures how often people misread a character.</p>
+<p data-advanced>Distinct code points produced distinct masks at every tested size from {{DISTINCT_FROM}} to 47 px. Some coincide at {{COINCIDENT}} px. The glyphs still need human review in isolation and in context.</p>
+</details>
+</section>
+<section id="edition">
+<div class="label">§ 6 &nbsp; The live edition</div>
+<h2>A library in ten languages</h2>
+<p class="lead" data-easy="Here’s the word “library” in ten languages. Which letters look familiar to you?">Compare the shapes of the Greek, Cyrillic and Latin letters, then look at how Chinese and Japanese write “library” in three characters.</p>
+<div id="readings" aria-label="Explore these words in FreeInk Serif" role="group">
+{{READINGS}}
+</div>
+<noscript><p class="caption">This static view uses system type. The interactive edition draws these lines from the Serif file.</p></noscript>
+<p class="caption js">Select a translation to open it in the FreeInk Serif character sheet.</p>
+<p data-easy="The same drawing program works on the reader and in your browser.">The same engine that runs on the reader draws these words in your browser through WebAssembly. The browser wraps lines and supplies system text for some controls and missing characters.</p>
+<p data-easy="Some letters change shape or join together in a word. Drawing each letter on its own is only one part of making a whole line easy to read.">The specimen shows individual shapes. Reading a full line can also require joining letters, positioning marks and arranging text in the right direction.</p>
+<p class="caption">The font files, engine, paper and measurement tables all work offline.</p>
+<div class="downloads"><a class="js" href="#type">Try the specimen ↑</a><a class="js" href="#atlas">Explore the atlas ↑</a><a href="#files">The three files ↑</a></div>
+</section>
+</article></div>
+</main>
+<footer>
+<div class="project">
+<a href="#top">FreeInkType ↑</a>
+<div><span data-ink>A research project by</span> <a href="https://freeink.org/">freeink.org</a></div>
+</div>
+<details id="credits"><summary>Credits and licenses</summary>
+<a href="data:application/zip;base64,{{NEURAL_NOTICES}}" download="FreeInkType-neural-notices.zip">Neural font licenses (ZIP)</a>
+<pre id="notices">{{NOTICES}}</pre></details><button type="button" data-eli5 aria-pressed="false" hidden>Just ELI5</button><button class="js" id="footer-mode">Use your system font</button></footer>
+<script type="application/json" id="samples">{{SCRIPTS}}</script>
+<script type="application/json" id="ranges">{{RANGES}}</script>
+<script type="application/json" id="assets">{{INK}}</script>
+<script type="application/json" id="font-tables">{{FONT_TABLES}}</script>
+<script>{{SCRIPT}}</script>
+</body></html>

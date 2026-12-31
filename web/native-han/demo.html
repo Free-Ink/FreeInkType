@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeInk Han · Native text lab</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f9f9f6;color:#17181c;font:16px/1.5 system-ui,sans-serif;max-width:1040px;padding:0 5%;margin:auto}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:26px 0;border-bottom:1px solid}
+a,output,strong{color:#2546de}
+h1{font:normal clamp(47px,8vw,92px)/1 Georgia,serif;letter-spacing:-.055em;margin:45px 0 16px}
+p{max-width:65ch;color:#454852}
+nav{margin:32px 0 0;border-block:1px solid #ccc;padding:16px 0}
+select{background:transparent;border:1px solid #aaa;border-radius:25px;font:inherit;padding:8px 14px;color:inherit}
+label{display:flex;align-items:center;gap:12px}
+input{accent-color:#2546de}
+#sample{font:42px/1.6 FreeInkLab,serif;min-height:220px;padding:28px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+#sample:focus{outline:2px solid #2546de;outline-offset:5px}
+footer{padding:20px 0;border-top:1px solid}
+#stats{font-size:15px}
+summary{cursor:pointer}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<header><b>FreeInk Research</b><a href="https://font.ink/">font.ink ↗</a></header>
+<main>
+<h1>FreeInk Han</h1>
+<p>This browser builds a native font from one 393 KB .inkfont file. Change the regional forms, edit the text or zoom in to inspect the curves.</p>
+<nav>
+<select aria-label="Regional forms" disabled>
+<option lang="zh-Hans">Simplified Chinese</option><option lang="zh-Hant">Traditional Chinese</option><option lang="ja">Japanese</option>
+</select>
+<label>Size <input type="range" min="12" max="96" value="42"><output>42 px</output></label>
+</nav>
+<div id="sample" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Sample text" spellcheck="false">春风又绿江南岸，明月何时照我还。
+山川異域，風月同天。
+図書館で本を読む。</div>
+<footer><strong id="stats" role="status">Building font…</strong><span>{{characters}} character codes</span></footer>
+<p>Regional forms change the drawing of a character where available. They do not translate the text. Characters outside this file use your system fonts.</p>
+<details><summary>Credits and licenses</summary><pre>{{notices}}</pre></details>
+</main>
+<script>
+'use strict';
+const unpack = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0));
+{{script}}
+const sample = document.querySelector('#sample'), menu = document.querySelector('select');
+const stats = document.querySelector('#stats');
+document.querySelector('input').oninput = e => {
+  sample.style.fontSize = e.target.value+'px';
+  document.querySelector('output').value = e.target.value+' px';
+};
+async function run() {
+  const {instance:{exports:sdk}} = await WebAssembly.instantiate(unpack('{{decoder}}'));
+  sdk._initialize();
+  const bank = unpack('{{bank}}');
+  new Uint8Array(sdk.memory.buffer,sdk.buffer(),bank.length).set(bank);
+  if (!sdk.openBank(bank.length)) throw Error('Invalid bank');
+  const metadata = {{tables}};
+  let current;
+  async function load() {
+    menu.disabled = true;
+    const start = performance.now();
+    const bytes = reconstruct(sdk.memory, metadata, unpack, cp => sdk.glyph(cp,menu.selectedIndex),
+                            {expected:{{count}}, capacity:5*1024*1024});
+    const next = await new FontFace('FreeInkLab',bytes).load();
+    if (current) document.fonts.delete(current);
+    document.fonts.add(next);
+    current = next;
+    sample.lang = menu.selectedOptions[0].lang;
+    stats.textContent = (bytes.length/1e6).toFixed(2)+' MB native font built and loaded in '+Math.round(performance.now()-start)+' ms';
+    menu.disabled = false;
+  }
+  menu.onchange = () => load().catch(failed);
+  await load();
+}
+function failed(e) {
+  stats.textContent = 'Font unavailable. Showing system text.';
+  console.error(e);
+}
+run().catch(failed);
+</script>
+</html>

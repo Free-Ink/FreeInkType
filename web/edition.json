@@ -1,0 +1,105 @@
+{
+  "capture": "selected/fit",
+  "regional_bytes": 391945,
+  "stroke_library_bytes": 982813,
+  "hangul_bytes": 72853,
+  "print_bytes": 18299,
+  "print_signs": 157,
+  "programs": 3667,
+  "scratch_bytes": 1164,
+  "band_bytes": 1850,
+  "row_bytes": 414,
+  "host_renders": 1306920,
+  "timings": "han-c3-regional.csv",
+  "distinct": "han-edition-distinct.csv",
+  "repertoire": "han-edition-repertoire.csv",
+  "index_test": "han-c3-index.csv",
+  "spreads": [
+    "æअあЖஅ書한سΩ",
+    "ვሀאঅਅઅଅఅก",
+    "ಕഅඅກ书ꀄⵣꔁⲀ",
+    "Ꭹᐃ𐒰ᱚ𑯀𞄀𐐀𐑐Ա"
+  ],
+  "readings": [
+    [
+      "French",
+      "fr",
+      "Bibliothèque",
+      0
+    ],
+    [
+      "Greek",
+      "el",
+      "Βιβλιοθήκη",
+      0
+    ],
+    [
+      "Spanish",
+      "es",
+      "Biblioteca",
+      0
+    ],
+    [
+      "Russian",
+      "ru",
+      "Библиотека",
+      0
+    ],
+    [
+      "Georgian",
+      "ka",
+      "ბიბლიოთეკა",
+      0
+    ],
+    [
+      "Armenian",
+      "hy",
+      "Գրադարան",
+      0
+    ],
+    [
+      "Vietnamese",
+      "vi",
+      "Thư viện",
+      0
+    ],
+    [
+      "Korean",
+      "ko",
+      "도서관",
+      0
+    ],
+    [
+      "Chinese",
+      "zh-Hans",
+      "图书馆",
+      0
+    ],
+    [
+      "Japanese",
+      "ja",
+      "図書館",
+      2
+    ]
+  ],
+  "sdk_headers": "b9a99431e2066398ba2551a8243847940bd58c148f09573bae3a40e4ccdef9fc",
+  "benchmark_keys": 10847,
+  "benchmark_drawings": 15696,
+  "benchmark_bytes": 386789,
+  "card_indexes": {
+    "Serif": [
+      62032,
+      131016,
+      48840,
+      93232,
+      130987
+    ],
+    "Sans": [
+      61664,
+      120490
+    ],
+    "Han": [
+      120490
+    ]
+  }
+}

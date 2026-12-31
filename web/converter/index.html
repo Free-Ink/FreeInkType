@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#f9f9f6">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'sha256-mpeYOi3SAqY+rc/cxXvWw4oe1PurHwnWICZV8m/EWpQ='; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<style>html{color-scheme:only light;background:#f9f9f6;color:#17181c}</style>
+<title>TTF to .inkfont converter · FreeInk Research</title>
+<meta name="description" content="Convert a TrueType font into a scalable .inkfont for an e-reader. Preview the converted outlines with FreeInkType and download the result. Your file stays in your browser.">
+<link rel="canonical" href="https://font.ink/convert/">
+<link rel="icon" href="fi.svg" type="image/svg+xml">
+<link rel="stylesheet" href="converter.css">
+<script defer src="/eli5.js"></script>
+<script src="faces.js" defer></script>
+<script src="converter.js" defer></script>
+</head>
+<body>
+<header><a class="brand" href="/"><img src="fi.svg" width="36" height="36" alt="">FreeInk Research</a><div class="reading-mode"><a href="/#files">← Font library</a><button type="button" data-eli5 aria-pressed="false" hidden>Just ELI5</button></div></header>
+<main>
+<h1>TTF to <em>.inkfont</em></h1>
+<p class="intro" data-easy="Choose a font from your computer. This page makes an outline font for the FreeInk SDK. Your file stays on your device.">Make an outline font for the FreeInk SDK. Your file stays in this browser. For a neural reader pack, use the <a href="https://github.com/Free-Ink/FreeInkType/blob/main/docs/reader.md#train-a-family">FreeInkType CLI</a>.</p>
+<div class="layout">
+<section aria-label="Convert a font">
+<div id="drop">
+<svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M16 22V3M8 11l8-8 8 8M4 21v7h24v-7"/></svg>
+<b id="source">Drop a .ttf file here</b>
+<button id="choose">Choose a font</button>
+<input type="file" id="file" hidden accept=".ttf,font/ttf">
+</div>
+<label for="coverage">Characters to include</label>
+<select id="coverage">
+<option value="all">All supported characters</option>
+<option value="latin">Extended Latin</option>
+<option value="sample">Only the preview text and space</option>
+</select>
+<div id="actions"><button id="convert" disabled>Convert font</button>
+<button id="cancel" hidden>Cancel</button></div>
+<p id="status" role="status">Choose a font to start. Up to 32 MB.</p>
+</section>
+<section aria-label="Converted font preview">
+<div class="sheet">
+<div class="row"><span id="face">FreeInkType</span><label><input id="pixel-mode" type="checkbox"> Reader pixels</label></div>
+<div id="paper"><div id="empty" aria-hidden="true">Aa</div><svg id="curves" role="img" hidden></svg><canvas id="preview" hidden aria-label="Converted text"></canvas></div>
+<div class="row"><label for="size">Size</label><input type="range" id="size" min="8" max="64" value="38"><output for="size" id="px">38 px</output></div>
+</div>
+<label for="text">Preview text</label>
+<textarea id="text" rows="2" maxlength="200" spellcheck="false">The quick brown fox jumps over the lazy dog.</textarea>
+<p id="missing" role="status"></p>
+<div id="result" hidden>
+<div class="row"><b id="count"></b><span id="bytes"></span></div>
+<a id="download">Download .inkfont ↓</a>
+<p id="details"></p>
+</div>
+</section>
+</div>
+<noscript>This converter needs JavaScript and WebAssembly.</noscript>
+<details><summary>What does the converter keep?</summary>
+<p data-easy="Each file makes one style. If you want both regular and bold, convert each file separately. Fonts with adjustable settings use their starting values.">It writes one face to the regular slot of a version 3 .inkfont file for compatible SD card readers. Variable fonts use their default settings. For a family with multiple styles, convert one file at a time.</p>
+<p data-easy="Choose Reader pixels to see the tiny dots a reader would draw. Some letters need to join or move around. This preview can’t show all those changes or color letters.">The preview draws the converted outlines. Select Reader pixels to see FreeInkType’s four-shade rasterizer. It shows characters in input order with pair kerning. Complex script shaping, color glyphs and regional Han compression are outside this tool’s scope.</p>
+<p data-easy="Make sure you have permission to change the font and put it on your reader. Keep its license with it.">Check that your font license allows conversion and embedding. Keep the original license and notices with the file.</p>
+</details>
+</main>
+<footer><span>A research project by <a href="https://freeink.org/">freeink.org</a></span><a href="licenses.txt">Software licenses</a></footer>
+</body></html>

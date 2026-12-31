@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#f9f9f6">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html{color-scheme:only light;background:#f9f9f6;color:#17181c}</style>
+<title>FreeInk for Web · FreeInk Research</title>
+<meta name="description" content="Try {{characters}} characters from one FreeInk Han file in selectable browser text. Switch regional forms, measure font generation and download the JavaScript library.">
+<link rel="canonical" href="https://font.ink/web/">
+<link rel="icon" href="/convert/fi.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/convert/converter.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/eli5.js"></script>
+<script defer src="/convert/faces.js"></script>
+<script defer src="freeink-han.js"></script>
+<script defer src="demo.js"></script>
+</head>
+<body>
+<header><a class="brand" href="/"><img src="/convert/fi.svg" width="36" height="36" alt="">FreeInk Research</a><div class="reading-mode"><a href="/#files">← Font library</a><button type="button" data-eli5 aria-pressed="false" hidden>Just ELI5</button></div></header>
+<main>
+<section class="hero">
+<div>
+<h1>FreeInk <br>for <em>Web</em></h1>
+<p class="intro" data-easy="One small file holds {{characters}} characters. Try changing the region to see how the same words can look different.">One {{bank}} KB file holds {{characters}} characters with regional forms for Chinese and Japanese. Your browser turns it into selectable text.</p>
+<a id="download" download href="freeink-web.zip">Download web kit ↓</a>
+<p class="note">Experimental · ZIP · {{zip}} KB</p>
+</div>
+<div>
+<div class="sheet">
+<div class="row"><span>FreeInk Han</span><button id="reset">Reset text ↺</button></div>
+<div id="sample" contenteditable="plaintext-only" role="textbox" aria-label="Edit sample text" aria-multiline="true" spellcheck="false">春风又绿江南岸，
+明月何时照我还。
+山川異域，風月同天。
+図書館で本を読む。</div>
+<div class="row"><label for="size">Size</label><input id="size" type="range" min="16" max="88" value="42"><output for="size">42 px</output></div>
+</div>
+<div class="controls"><label for="region">Regional forms</label>
+<select id="region" disabled><option value="zh-Hans">Simplified Chinese</option><option value="zh-Hant">Traditional Chinese</option><option value="ja">Japanese</option></select></div>
+<p class="note" data-easy="Type or paste some text. The buttons change how characters look. The words stay the same. Your device fills in missing letters.">Edit the text above. Switching regions changes letterforms without translating the words. Missing characters use your system fonts.</p>
+</div>
+</section>
+<section class="measure">
+<h2>In your browser</h2>
+<p id="status" role="status">Load with JavaScript and WebAssembly to see measurements.</p>
+<dl>
+<div><dt>Source file</dt><dd id="bank">—</dd></div>
+<div><dt>Generated font</dt><dd id="font">—</dd></div>
+<div><dt>Build and load time</dt><dd id="time">—</dd></div>
+</dl>
+<p data-easy="Your browser opens the small file and builds a font it knows how to use. That new font can take up more room.">The browser fetches the font file once. The {{script}} KB JavaScript library includes the WebAssembly decoder. File sizes exclude HTTP compression. The generated TrueType size excludes working memory and browser caches.</p>
+<p data-easy="The timer measures how long it takes to build the font after the download finishes.">Timing starts after the file and decoder are ready and ends when the browser registers the font. It excludes network time, layout and painting.</p>
+</section>
+<section class="guide">
+<div>
+<h2>Use it on a page</h2>
+<p data-easy="Put the two files from the kit in the same folder on your website. The example below tells the browser how to draw Japanese text.">Serve <code>freeink-han.js</code> and <code>FreeInkHan.inkfont</code> from the same folder. Load the regional form you need and apply the returned family to your text.</p>
+<p data-easy="For Simplified Chinese use zh-Hans. For Traditional Chinese use zh-Hant. For Japanese use ja.">Use <code>zh-Hans</code>, <code>zh-Hant</code> or <code>ja</code>. Reuse a loaded face across elements. Call <code>font.unload()</code> to release it.</p>
+<a href="example.html">Open the example →</a>
+</div>
+<pre><code>&lt;p lang="ja"&gt;図書館で本を読む。&lt;/p&gt;
+&lt;script src="./freeink-han.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  const text = document.querySelector('p');
+  FreeInkHan.load(text.lang).then(font =&gt; {
+    text.style.fontFamily = font.family;
+  }).catch(console.error);
+&lt;/script&gt;</code></pre>
+</section>
+<section class="limits">
+<h2>Where it fits</h2>
+<p data-easy="This can help a reading app show different forms of the same characters, even offline. You can still copy words, search and zoom. Test on a phone because building the font can briefly pause the page.">Try it in an offline reader or a multilingual archive where the same collection needs several regional forms. The browser handles selection, search and zoom. Building a full face runs on the main thread, so check the delay on your readers’ devices.</p>
+<p><span data-easy="The kit works only with the font that comes with it.">This release supports only the bundled FreeInk Han v4 file. It uses fitted outlines without hinting or complex shaping tables.</span> Files from the <a href="/convert/">font converter</a> use a separate format for e-readers.</p>
+</section>
+</main>
+<footer><span>A research project by <a href="https://freeink.org/">freeink.org</a></span><a href="licenses.txt">Software and font licenses</a></footer>
+</body></html>

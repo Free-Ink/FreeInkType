@@ -17,6 +17,8 @@ model reproduces the source bitmaps exactly. For adjustable reading sizes,
 the scalable model learns a compact shape and reconstructs it at the requested
 size. Both draw from the character set you build into the model.
 
+For a live comparison of neural fonts and SDK outlines, see the [website and build instructions](web/README.md).
+
 ## Get started
 
 From the repository root, use Python 3.11 or newer.

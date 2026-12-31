@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeInk Han example</title>
+<p lang="ja" style="font-size: 3rem">図書館で本を読む。</p>
+<script src="./freeink-han.js"></script>
+<script>
+  const text = document.querySelector('p');
+  FreeInkHan.load(text.lang).then(font => {
+    text.style.fontFamily = font.family;
+  }).catch(console.error);
+</script>
+</html>

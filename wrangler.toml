@@ -1,0 +1,11 @@
+name = "freeink-font-ink"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "font.ink", custom_domain = true }]
+
+[build]
+command = "uv run --no-project web/stage.py"
+
+[assets]
+directory = "./build/font-ink"

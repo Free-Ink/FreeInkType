@@ -17,3 +17,7 @@ inputs/
 *.inkfont
 labels.bin
 system_resources.pbpack
+
+# Source assets for the public outline specimen.
+!/web/FreeInk*.inkfont
+/.wrangler/

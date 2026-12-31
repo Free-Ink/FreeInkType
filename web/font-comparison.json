@@ -1,0 +1,33 @@
+{
+  "han_sha256": "18563221af3dda4554052efccd147448eab0e6fbc8f15078c2a14448c83cea1d",
+  "sc": {
+    "name": "Noto Sans SC Thin",
+    "version": "Version 2.004-H2;hotconv 1.0.118;makeotfexe 2.5.65603",
+    "sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
+    "bytes": 17772300,
+    "mappings": 30890
+  },
+  "ttf": 3553268,
+  "woff2": 1574908,
+  "jp": {
+    "name": "Noto Sans JP Thin",
+    "version": "Version 2.004-H2;hotconv 1.0.118;makeotfexe 2.5.65603",
+    "sha256": "c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f",
+    "bytes": 9589900,
+    "mappings": 16732
+  },
+  "regular": {
+    "name": "Noto Sans",
+    "version": "Version 2.015",
+    "sha256": "fe8c022f48d8dd29f17b744d16f9346f4357e16f7d4f7be58b000ae7c291b614",
+    "bytes": 629024,
+    "mappings": 3094
+  },
+  "rounded": {
+    "name": ".SF Compact Rounded",
+    "version": "22.0d3e2",
+    "sha256": "2db181772dd231c68de536d7f1616d77a093cf932fc28582c6636623b2c61559",
+    "bytes": 1080280,
+    "mappings": 1359
+  }
+}
