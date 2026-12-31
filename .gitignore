@@ -14,10 +14,12 @@ inputs/
 *.pbl
 *.ttf
 *.otf
+*.inkpack
 *.inkfont
 labels.bin
 system_resources.pbpack
 
-# Source assets for the public outline specimen.
+# Source assets for the public specimens.
 !/web/FreeInk*.inkfont
+!/web/families/FreeInk*/*.inkpack
 /.wrangler/

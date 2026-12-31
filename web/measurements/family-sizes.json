@@ -1,0 +1,17 @@
+{
+  "FreeInkBook": {
+    "forms": 2792,
+    "outline_bytes": 412064,
+    "neural_bytes": 112572
+  },
+  "FreeInkClear": {
+    "forms": 4440,
+    "outline_bytes": 466320,
+    "neural_bytes": 130123
+  },
+  "FreeInkMono": {
+    "forms": 2252,
+    "outline_bytes": 204904,
+    "neural_bytes": 63856
+  }
+}

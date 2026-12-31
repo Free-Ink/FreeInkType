@@ -2,18 +2,26 @@
 
 > {{comparison}}
 
+[Choose a renderer](https://font.ink/#files) for your embedded application. For multilingual text at preset sizes, embed the trained neural model and draw characters on demand with no separate font files. For fine detail at any scale, convert your typeface and install a self-contained .inkfont with the FreeInk SDK. The FreeInk Han download used 89% less space than a TrueType subset covering the same 10,891 characters.
+
 ## SDK outlines
 
 The SDK outlines use an estimated {{saving}} less flash than uncompressed bitmaps at all 15 presets from 8 to 22 pt. The comparison covers font data alone and excludes code, reader tables and working memory. Compressing the bitmaps would change the result.
 
 The SDK scales lines and curves and draws a few rows at a time without FreeType or external RAM on the ESP32-C3. Adding a size requires no extra outlines. The browser specimen uses a separate, larger FreeInk Serif file.
 
-- [SDK outline downloads](https://font.ink/#files) include FreeInk Serif, FreeInk Sans and FreeInk Han.
+- [SDK outline downloads](https://font.ink/#outlines) include FreeInk Serif, FreeInk Sans and FreeInk Han. Use .inkfont to scale the stored contours across sizes.
 - [TTF to .inkfont converter](https://font.ink/convert/) converts one TrueType face locally into an SDK outline font for an SD card.
 
 ## Standalone neural fonts
 
-Use the [FreeInkType CLI](https://github.com/Free-Ink/FreeInkType) for both neural methods. The [scalable sample and fixed-size tests](https://font.ink/#neural) show how they differ. The downloads and web converter above are for SDK outlines only.
+To extend an embedded neural model, load [FreeInkBook, FreeInkClear or FreeInkMono](https://font.ink/#families). Each ZIP includes a four-style .inkpack family and license. The packs reuse the model’s shared scripts.
+
+The [original e-reader](https://font.ink/#reader-results) required a separate font on the SD card for Japanese books. With the neural model built in, readers could change sizes without installing a font.
+
+The [watch](https://font.ink/#watch-results) originally required a download to switch from English to Japanese. The new build added 19 more locales and expanded the fonts from 1,833 to 3,528 characters with regular and bold Cyrillic at five sizes. The app and resources together used 22 KB less flash. Locales included regional variants and partial translations.
+
+Use the [FreeInkType CLI](https://github.com/Free-Ink/FreeInkType) for both neural methods. The [scalable sample and fixed-size tests](https://font.ink/#neural) show how they differ.
 
 - [Scalable font guide](https://github.com/Free-Ink/FreeInkType/blob/main/docs/reader.md) covers scalable fonts. The small profile uses 543 KB for the four model files alone. Code, working memory and optional families are separate. The 10 families have 41,503 public mappings in all, including shared scripts, spaces and five ligatures. Family choice mainly affects Latin. The usual range is 17–46 px. Stroke shapes can differ from the source.
 - [Fixed-size font guide](https://github.com/Free-Ink/FreeInkType/blob/main/docs/watch.md) covers lossless compression of fixed-size system fonts. A model predicts each pixel from its neighbors and the encoder records the corrections. Across three collections, all 43,688 combinations of character, face and size matched the reference pixels and metrics.

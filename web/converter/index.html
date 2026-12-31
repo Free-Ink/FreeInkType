@@ -8,7 +8,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'sha256-mpeYOi3SAqY+rc/cxXvWw4oe1PurHwnWICZV8m/EWpQ='; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <style>html{color-scheme:only light;background:#f9f9f6;color:#17181c}</style>
 <title>TTF to .inkfont converter · FreeInk Research</title>
-<meta name="description" content="Convert a TrueType font into a scalable .inkfont for an e-reader. Preview the converted outlines with FreeInkType and download the result. Your file stays in your browser.">
+<meta name="description" content="Convert a TrueType font into an .inkfont outline file for the FreeInk SDK. Preview the converted outlines with FreeInkType and download the result. Your file stays in your browser.">
 <link rel="canonical" href="https://font.ink/convert/">
 <link rel="icon" href="fi.svg" type="image/svg+xml">
 <link rel="stylesheet" href="converter.css">
@@ -20,7 +20,7 @@
 <header><a class="brand" href="/"><img src="fi.svg" width="36" height="36" alt="">FreeInk Research</a><div class="reading-mode"><a href="/#files">← Font library</a><button type="button" data-eli5 aria-pressed="false" hidden>Just ELI5</button></div></header>
 <main>
 <h1>TTF to <em>.inkfont</em></h1>
-<p class="intro" data-easy="Choose a font from your computer. This page makes an outline font for the FreeInk SDK. Your file stays on your device.">Make an outline font for the FreeInk SDK. Your file stays in this browser. For a neural reader pack, use the <a href="https://github.com/Free-Ink/FreeInkType/blob/main/docs/reader.md#train-a-family">FreeInkType CLI</a>.</p>
+<p class="intro"><span data-easy="This tool makes an .inkfont file for an app. Your font stays on your device.">Convert a TrueType face into scalable outlines for the FreeInk SDK. Your file stays in this browser.</span> Already using the neural model? <a href="/#families">Try an .inkpack</a> or <a href="https://github.com/Free-Ink/FreeInkType/blob/main/docs/reader.md#train-a-family">train your own</a>.</p>
 <div class="layout">
 <section aria-label="Convert a font">
 <div id="drop">
@@ -57,7 +57,7 @@
 </div>
 <noscript>This converter needs JavaScript and WebAssembly.</noscript>
 <details><summary>What does the converter keep?</summary>
-<p data-easy="Each file makes one style. If you want both regular and bold, convert each file separately. Fonts with adjustable settings use their starting values.">It writes one face to the regular slot of a version 3 .inkfont file for compatible SD card readers. Variable fonts use their default settings. For a family with multiple styles, convert one file at a time.</p>
+<p data-easy="Each file makes one style. If you want both regular and bold, convert each file separately. Fonts with adjustable settings use their starting values.">Each .inkfont file stores one face in the regular slot of an SDK version 3 outline family. Variable fonts use their default settings. For a family with multiple styles, convert one file at a time.</p>
 <p data-easy="Choose Reader pixels to see the tiny dots a reader would draw. Some letters need to join or move around. This preview can’t show all those changes or color letters.">The preview draws the converted outlines. Select Reader pixels to see FreeInkType’s four-shade rasterizer. It shows characters in input order with pair kerning. Complex script shaping, color glyphs and regional Han compression are outside this tool’s scope.</p>
 <p data-easy="Make sure you have permission to change the font and put it on your reader. Keep its license with it.">Check that your font license allows conversion and embedding. Keep the original license and notices with the file.</p>
 </details>

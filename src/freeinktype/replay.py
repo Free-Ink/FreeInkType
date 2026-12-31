@@ -50,7 +50,7 @@ def readers(inputs, root, sanitize):
     ]
     for profile, (name, styles, ranges, serif) in zip(library.PROFILES, recipes, strict=True):
         print(f"Training {name} and building {profile}", flush=True)
-        family = root / (name + ".inkfont")
+        family = root / (name + ".inkpack")
         write(family, styles, ranges, serif)
         library.build(profile, root / profile)
         library.verify(root / profile, font=family, sanitize=sanitize)

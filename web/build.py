@@ -486,6 +486,7 @@ data = {
     "CHAPTERS": html_rows(chapter_times),
     "OPEN": opens_csv,
     "TURNS": turns_csv,
+    "HAN_FILE_SAVING": f"{1 - len(fonts[2]) / reference['ttf']:.0%}",
     **{f"VISIBLE_{i}": value for i, value in enumerate(counts)},
     **{f"DISPLAY_SIZE_{i}": f"{len(font)/1e6:.2f} MB" if len(font) >= 1_000_000 else f"{len(font)/1e3:.0f} KB"
        for i, font in enumerate(fonts)},
@@ -500,7 +501,9 @@ for key in (
 ):
     size = int(data.pop(key).replace(",", "")) / 1000
     data[key.removesuffix("_BYTES") + "_KB"] = f"{size:,.0f}" if size >= 10 else f"{size:.1f}".removesuffix(".0")
-script, data["NEURAL_NOTICES"], data["MODEL_KB"] = neural.specimen()
+script, data["NEURAL_NOTICES"], model_bytes = neural.specimen()
+data["MODEL_KB"] = f"{model_bytes / 1000:.0f}"
+data["FAMILIES"], data["FAMILY_RANGE"], data["FAMILY_COST"] = neural.downloads(model_bytes)
 data["SCRIPT"] += "\n" + script
 page = (here / "index.template.html").read_text()
 for key, value in data.items():

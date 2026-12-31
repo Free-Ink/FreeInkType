@@ -362,7 +362,7 @@ FreeInk Han contains the regional drawings from the built-in font. FreeInk Sans 
 
 #tab((1.6fr, 1fr, 1fr), ("File", "Visible characters", "Bytes"),
   ("FreeInkSerif", "FreeInkSans", "FreeInkHan").enumerate().map(((i, name)) => (name + ".inkfont", visible.at(i), sizes.at(i))),
-  [The three version 4 downloads at #link("https://font.ink/#files")[font.ink]. Character counts are for the regular style.])
+  [The three version 4 outline files at #link("https://font.ink/#outlines")[font.ink]. Character counts are for the regular style.])
 
 FreeInk Serif uses RIDIBatang for #sys.inputs.hangul Hangul syllables. Of the #sys.inputs.basic characters in the basic Han block, all but one come from #sys.inputs.serif_cjk. The exception, U+9FE1, comes from Noto Sans CJK.
 
@@ -405,21 +405,23 @@ This paper is set in FreeInk Serif and FreeInk Sans, using outlines extracted fr
 
 A designer can place the dot on an italic “i” exactly at 14 px. What happens when the reader chooses 23 px?
 
-#sub[Scalable text]
-The compiler samples letters on a computer. The reader reconstructs a field for each requested letter and samples it at the chosen size. Edges can differ from the source. Shared scripts also use strokes and components. In Korean, the Unicode number determines which consonants and vowel to place together.
+#sub[Reading a Japanese book]
+The original e-reader required an extra font on the SD card for Japanese books. We embedded a model that reconstructed each character as the page needed it. Readers could then open the book and change sizes without installing a font. The reconstructed edges could differ from the source.
 
-The small profile shares 41,503 public mappings across ten families. Its four assets occupy 542,550 bytes, excluding layout tables, cached bitmaps and display memory.
+The ten families shared Han and Hangul. The small model covered 41,503 public mappings in 542,550 bytes, excluding layout tables, cached bitmaps and display memory.
 
 #tab((1.4fr, 1fr, 1fr, 1fr), ("Profile", "Assets", "Code + data", "Static RAM"),
   (("Small", "542,550", "586,375", "5,796"), ("Compact", "605,142", "657,975", "5,796"),
    ("Precision", "733,526", "785,421", "5,796")),
   [Bytes in RV32IMC objects before linking, GCC 14.2.0 at -Os. Code and data include the assets.])
 
-#sub[Exact pixels at fixed sizes]
+#sub[Reading a notification in Cyrillic]
 For a one-bit glyph, a network predicts each bit from eleven neighboring pixels. Training turns the 2,048 possible neighborhoods into a probability table. The decoder uses the table to recover the original rows. An unexpected dot costs extra bits and stays in the drawing.
 
-Consider a button label set at 14 px. To reproduce the label, the decoder must place each dot relative to the baseline and leave the right amount of space for the next letter. A one-pixel error in the advance can move the rest of the word.
+The original watch needed a download to switch its menus from English to Japanese. A Russian notification also needed Cyrillic in both the bold title and the regular body, regardless of the menu language.
 
 We compressed and decoded three font collections. Each test compared one character in one face at one size with its source bitmap. All 43,688 tests matched every pixel, bearing and advance. The total includes 5,576 color images. A letter tested at two sizes counts twice.
 
-The SDK converter and the three downloads use outlines. For a neural reader pack, use the #link("https://github.com/Free-Ink/FreeInkType")[standalone CLI]. Both formats use the .inkfont extension. Each requires its own decoder.
+We built in 19 translations alongside English and expanded the watch fonts from 1,833 to 3,528 characters. Both weights gained Cyrillic at five sizes. System resources shrank by 98 KB and the app grew by 76 KB, saving 22 KB overall.
+
+The scalable model needs no separate font files. An #link("https://font.ink/#families")[.inkpack] adds a family. For fine curves at any size, install an .inkfont file and use the FreeInk SDK outline renderer.

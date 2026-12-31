@@ -1,0 +1,29 @@
+{
+  "FreeInkBook": {
+    "url": "https://raw.githubusercontent.com/cyrealtype/Lora-Cyrillic/main/fonts/ttf/",
+    "sha256": {
+      "Lora-Regular.ttf": "c72a925082ba55885e7b4ead25d34a3c91fa44edda72a16a3a2983fc7fa7cef3",
+      "Lora-Bold.ttf": "32baf740eac1bf3f257904a6cf89e4e067ca1566b375bf22f743a26fc88b3791",
+      "Lora-Italic.ttf": "1985f2fa49d675c3d88ca6a0b9161be38f955bec7efb025d2a5b68bc03e471fe",
+      "Lora-BoldItalic.ttf": "f448e41ab0bf529ec7bd4f8aef843eb4d33b5608c7ed0a53128ead588e6ea9e5"
+    }
+  },
+  "FreeInkClear": {
+    "url": "https://raw.githubusercontent.com/adobe-fonts/source-sans/release/TTF/",
+    "sha256": {
+      "SourceSans3-Regular.ttf": "4644c81b86ec9caaa76b634889968ed3c4f4f52f054855933acc7c2b21e53b0f",
+      "SourceSans3-Bold.ttf": "9214b9d95e4231c609802815c2646c98174e2102d0d37f88978a7f8e71006e6a",
+      "SourceSans3-It.ttf": "192afd78f0f54a3c69eaf02d43f4d9a821e9d6110e41d3d25d61a7385cd580e4",
+      "SourceSans3-BoldIt.ttf": "7978291fc1bf314db887e0366853b33c5cf2e964c7b95cfb9ce403a6ec46a842"
+    }
+  },
+  "FreeInkMono": {
+    "url": "https://raw.githubusercontent.com/adobe-fonts/source-code-pro/release/TTF/",
+    "sha256": {
+      "SourceCodePro-Regular.ttf": "74bd80d3e42a08517cd7e1108ba3d86f2da29ac0f3065be95e0357956ab9db37",
+      "SourceCodePro-Bold.ttf": "b2095e0d657e6d28dc32444a9dacabab0c9241d0bf39d96371756cc9bdbc3a5f",
+      "SourceCodePro-It.ttf": "9c9e0f4d016210a3c5bdfba5262637c5b26ddff4ccc382ebbc781de5961d0042",
+      "SourceCodePro-BoldIt.ttf": "1b49d9304012bf8db9e5dd4104183d5c122c445d0570a2259125f71977595b90"
+    }
+  }
+}

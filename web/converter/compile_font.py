@@ -1,4 +1,4 @@
-"""Single-face INKFONT v3 for the reader's regular SD-card slot."""
+"""Single-face SDK outline file (.inkfont, INKFONT v3)."""
 import json
 import struct
 from pathlib import Path

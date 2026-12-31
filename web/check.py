@@ -12,6 +12,7 @@ from statistics import median
 import struct
 import subprocess
 from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
 from playwright.sync_api import sync_playwright
 
@@ -256,6 +257,8 @@ def check_storage(page, section):
         assert all(int(r["characters"]) == count for r in group)
         sizes[source] = sum(int(r["total"]) for r in group), int(group[4]["total"])
     reference = json.loads((here / "font-comparison.json").read_text())
+    saving = 1 - (here / "FreeInkHan.inkfont").stat().st_size / reference["ttf"]
+    assert f"FreeInk Han used {saving:.0%} less space than a TrueType subset covering the same 10,891 characters." in page
     with (root / "web/measurements/han-compact-linked.csv").open() as stream:
         linked, = (r for r in csv.DictReader(stream) if r["image"] == "default")
     data = int(linked["font_data"])
@@ -337,7 +340,11 @@ def check_files():
     assert "outlines" in intro and "neural fonts" in intro and len(intro.split()) <= 18
     assert "28,515 visible characters" in page and "15 presets" in page
     fixed = page.split('<figure class="pixel-test"', 1)[1].split("</figure>", 1)[0]
-    assert "<span>43,688</span>glyphs tested" in fixed and "<span>0</span>pixels changed" in fixed
+    assert "<span>19</span>more locales" in fixed and "<span>22 KB</span>less flash overall" in fixed
+    watch_table = page.split('id="watch-results"', 1)[1].split("</table>", 1)[0]
+    assert "Locales added" in watch_table
+    assert re.findall(r'<th scope="row">(\d+)</th>', watch_table) == ["8", "16", "19"]
+    assert "43,688 glyphs" in page and "1,833 to 3,528 characters" in page
     assert f'<span class="saving">{saving:.0%}</span>' in page.split('id="bitmap-study"')[1].split("</figure>")[0]
     assert "Uncompressed 2-bit bitmaps" in front and "reader’s 15 presets" in front
     assert "FreeInk · scalable" in page
@@ -619,6 +626,30 @@ def download(tab, selector, path):
     assert saved.path().read_bytes() == path.read_bytes(), path
 
 
+def check_family_downloads(tab):
+    rows = tab.locator(".family-row")
+    assert rows.count() == 3
+    for row in rows.all():
+        name = row.locator("h4").inner_text()
+        folder = here / "families" / name
+        font = folder / (name + ".inkpack")
+        link = row.locator("a[download]")
+        with tab.expect_download() as result:
+            link.click()
+        saved = result.value
+        assert saved.suggested_filename == name + ".zip"
+        archive = saved.path()
+        with ZipFile(archive) as bundle:
+            assert sorted(bundle.namelist()) == [f"{name}/{font.name}", f"{name}/LICENSE.txt"]
+            assert bundle.read(f"{name}/{font.name}") == font.read_bytes()
+            assert bundle.read(f"{name}/LICENSE.txt") == (folder / "LICENSE.txt").read_bytes()
+        start = int(link.get_attribute("data-start"))
+        size = int(link.get_attribute("data-size"))
+        assert archive.read_bytes()[start:start + size] == font.read_bytes()
+        assert row.locator("small").inner_text() == f"{font.name} · {size / 1000:.0f} KB"
+    print("Three installable ZIPs match preview data, card folder names, font files and notices")
+
+
 def check_downloads(tab):
     for path in fonts:
         link = f'[download="{path.name}"]'
@@ -661,9 +692,7 @@ def layout(tab, width, height, screenshots):
     assert tab.evaluate("[...document.querySelectorAll('.scroll')].every(s => s.scrollWidth <= s.clientWidth)"), width
     assert tab.locator("#sets svg:visible").count() == 504
     assert tab.locator("#sampler svg:visible").count() == 36
-    navigation = ["Neural", "Outlines", "Downloads", "Web", "Research"]
-    if 500 < width <= 720 or width > 940:
-        navigation.insert(3, "SDK converter")
+    navigation = ["Downloads", "Converter", "Web", "Research"]
     assert tab.locator("nav a:visible").all_text_contents() == navigation
     assert not tab.locator("aside button").count()
     assert tab.locator("#title").bounding_box()["width"] > 200
@@ -784,7 +813,7 @@ def controls(tab):
     switches = tab.locator("#skip-mode, #footer-mode")
     assert switches.all_text_contents() == ["Use your system font"] * 2
     tab.click("#footer-mode")
-    assert switches.all_text_contents() == ["Use Inkfont"] * 2
+    assert switches.all_text_contents() == ["Use FreeInkType"] * 2
     assert tab.is_hidden(".type-note")
     assert not rendered_fonts(tab, "#engine p.lead")
     assert not tab.locator("#spread svg:visible").count() and tab.is_hidden("#title")
@@ -803,18 +832,23 @@ def controls(tab):
 def check_neural(tab):
     canvas = tab.locator("#neural-preview[data-family]")
     canvas.wait_for()
+    assert tab.locator("#neural-family option:checked").inner_text() == "Merriweather"
+    assert canvas.get_attribute("data-family") == "7"
+    assert "FreeInkType" in canvas.get_attribute("aria-label")
     assert canvas.evaluate("c => c.width >= 2 * c.clientWidth")
-    for flags in (0, 1, 3, 2):
-        tab.set_checked("#neural-bold", bool(flags & 1))
-        tab.set_checked("#neural-italic", bool(flags & 2))
-        samples = set()
-        for family in range(10):
-            tab.select_option("#neural-family", str(family))
-            assert canvas.get_attribute("data-family") == str(family)
-            assert canvas.get_attribute("data-flags") == str(flags)
-            samples.add(canvas.evaluate("c => c.toDataURL()"))
-        assert len(samples) == 10
-    tab.select_option("#neural-family", "0")
+    for smooth in (True, False):
+        tab.set_checked("#neural-smooth", smooth)
+        for flags in (0, 1, 3, 2):
+            tab.set_checked("#neural-bold", bool(flags & 1))
+            tab.set_checked("#neural-italic", bool(flags & 2))
+            samples = set()
+            for family in range(10):
+                tab.select_option("#neural-family", str(family))
+                assert canvas.get_attribute("data-family") == str(family)
+                assert canvas.get_attribute("data-flags") == str(flags)
+                samples.add(canvas.evaluate("c => c.toDataURL()"))
+            assert len(samples) == 10
+    tab.select_option("#neural-family", "7")
     tab.uncheck("#neural-italic")
     tab.uncheck("#neural-smooth")
     assert canvas.evaluate("c => c.width === 400 && c.height === 90")
@@ -823,6 +857,35 @@ def check_neural(tab):
     assert sorted(levels) == [0, 85, 170, 255]
     tab.check("#neural-smooth")
     print("Checked ten distinct families in all four styles and native two-bit coverage")
+    assert tab.locator(".file-choice a").evaluate_all("links => links.map(a => a.hash)") == [
+        "#build-the-library", "#outlines", "#families"
+    ]
+    tab.click("#font-cost summary")
+    costs = json.loads((here / "measurements/family-sizes.json").read_text())
+    for selection in range(8):
+        neural, outlines = 542550, 0
+        for i, (name, sizes) in enumerate(costs.items()):
+            include = bool(selection & (1 << i))
+            tab.set_checked(f'#font-cost input[aria-label="{name}"]', include)
+            if include:
+                neural += (here / "families" / name / f"{name}.inkpack").stat().st_size
+                outlines += sizes["outline_bytes"]
+        totals = tab.locator("#font-cost tfoot td").all_inner_texts()
+        assert totals == [f"{value / 1000:,.0f} KB" for value in (neural, outlines)], totals
+    tab.click("#font-cost summary")
+    previews = tab.locator(".family-row canvas:visible")
+    assert previews.count() == 3
+    for smooth in (False, True):
+        tab.set_checked("#family-smooth", smooth)
+        images = set()
+        for flags in (1, 3, 2, 0):
+            tab.select_option("#family-style", str(flags))
+            for sample in previews.all():
+                assert "FreeInkType" in sample.get_attribute("aria-label")
+                assert sample.evaluate("c => c.width") == (1170 if smooth else 390)
+                images.add(sample.evaluate("c => c.toDataURL()"))
+        assert len(images) == 12
+    print("All twelve downloadable styles draw distinct samples in both display modes")
 
 
 def check_print(tab, screenshots):
@@ -835,7 +898,7 @@ def check_print(tab, screenshots):
     pages = content.rstrip().split("\f")
     assert len(pages) == 12 and all(len(p) > 850 for p in pages[1:])
     assert "Fonts for embedded devices" in " ".join(pages[0].split())
-    assert "43,688" in pages[1] and "pixels changed" in pages[1] and "543 KB" in pages[1]
+    assert "22 KB" in pages[1] and "less flash overall" in pages[1] and "543 KB" in pages[1]
     for path in fonts:
         row = f"{path.name} {len(coverage[path.name]):,} characters {display_size(path)}"
         assert row in " ".join(pages[1].split()), row
@@ -916,7 +979,8 @@ def run(screenshots):
         phone.close()
         static = open_offline(java_script_enabled=False, viewport={"width": 320, "height": 640})
         assert static.is_visible("#fallback") and static.is_visible("#unavailable")
-        assert static.is_hidden("#type") and static.locator("table").count() == 9
+        check_family_downloads(static)
+        assert static.is_hidden("#type") and static.locator("table").count() == 11
         assert static.is_visible("#workspace") and static.inner_text("#packed-total") == "10"
         assert static.is_visible("#han-formats") and static.inner_text("#han-formats tfoot td") == "0.39 MB"
         assert static.locator("#shades tbody tr:visible").count() == 7

@@ -43,6 +43,24 @@ map for an app partition decision. From the source checkout, run
 `python tools/measure_rv32.py out/reader` with the Espressif toolchain in
 `PATH` to repeat the object measurement.
 
+## Load a family
+
+The ten built-in families work without an extra file. To add another family,
+unzip a [sample pack](https://font.ink/#families) or use the
+[files in this repository](../web/families/). Keep the license with the pack.
+The C runtime takes bytes, so your application controls storage and filenames.
+
+Check a pack against your exported runtime before copying it to a device.
+
+```sh
+freeinktype crosspoint verify out/reader --font web/families/FreeInkBook/FreeInkBook.inkpack
+```
+
+Call `fin_open()`, then `fin_pack_open()` and assign the resulting pack to
+`FinFace.pack`. See [buffer lifetime and drawing](#draw-a-character).
+The model supplies shared scripts. If you need a self-contained file with
+stored curves, use the SDK outline renderer and an `.inkfont` file.
+
 ## Train a family
 
 Install the training dependencies in the same environment. A regular face
@@ -50,8 +68,8 @@ is enough for a first build. Use the library you exported above to check it.
 
 ```sh
 python -m pip install '.[crosspoint]'
-freeinktype crosspoint train --regular MyFont.ttf -o out/MyFont.inkfont
-freeinktype crosspoint verify out/reader --font out/MyFont.inkfont
+freeinktype crosspoint train --regular MyFont.ttf -o out/MyFont.inkpack
+freeinktype crosspoint verify out/reader --font out/MyFont.inkpack
 ```
 
 To include four styles in one family, supply each face separately.
@@ -60,8 +78,8 @@ To include four styles in one family, supply each face separately.
 freeinktype crosspoint train \
   --regular Literata-Regular.ttf --bold Literata-Bold.ttf \
   --italic Literata-Italic.ttf --bolditalic Literata-BoldItalic.ttf \
-  --serif -o out/Literata.inkfont
-freeinktype crosspoint verify out/reader --font out/Literata.inkfont
+  --serif -o out/Literata.inkpack
+freeinktype crosspoint verify out/reader --font out/Literata.inkpack
 ```
 
 For a variable source, pass a local path
@@ -124,7 +142,7 @@ is the complete file size.
 ## Check all reading sizes
 
 ```sh
-freeinktype crosspoint verify out/reader --all-sizes --font out/Literata.inkfont
+freeinktype crosspoint verify out/reader --all-sizes --font out/Literata.inkpack
 ```
 
 The optional `--font` adds the custom family's learned forms. Without it,

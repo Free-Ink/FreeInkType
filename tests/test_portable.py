@@ -73,7 +73,7 @@ class PortableTests(unittest.TestCase):
             return main([str(arg) for arg in args])
 
     def test_failure_preserves_input_and_no_partial_build(self):
-        output = self.root / "my.inkfont"
+        output = self.root / "my.inkpack"
         output.write_bytes(b"my original data")
         with self.assertRaises(ValueError), destination(output, file=True):
             self.fail()
@@ -87,7 +87,7 @@ class PortableTests(unittest.TestCase):
         self.assertEqual(list(self.root.iterdir()), [output])
 
     def test_write_to_card_without_links(self):
-        output = self.root / "ok.inkfont"
+        output = self.root / "ok.inkpack"
         with (
             patch.object(Path, "hardlink_to", side_effect=OSError(errno.ENOTSUP, "no links")),
             destination(output, file=True) as path,
@@ -302,6 +302,20 @@ class PortableTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Changed library file"):
             library.verify(self.root / "small")
 
+    def test_neural_trainer_rejects_outline_filename(self):
+        output = self.root / "Book.inkfont"
+        with redirect_stderr(io.StringIO()) as errors, self.assertRaises(SystemExit):
+            self.invoke("crosspoint", "train", "--regular", "Book.ttf", "-o", output)
+        self.assertIn(".inkpack", errors.getvalue())
+        self.assertFalse(output.exists())
+
+    def test_neural_verifier_rejects_outline_filename(self):
+        font = self.root / "Book.inkfont"
+        font.write_bytes(fixture.family(True))
+        with redirect_stderr(io.StringIO()) as errors, self.assertRaises(SystemExit):
+            self.invoke("crosspoint", "verify", self.root, "--font", font)
+        self.assertIn(".inkpack", errors.getvalue())
+
     def test_no_build_or_train_on_invalid_options(self):
         with redirect_stderr(io.StringIO()):
             for args in (
@@ -309,7 +323,7 @@ class PortableTests(unittest.TestCase):
                 ("train", "--regular", "missing.ttf", "--scripts", "thai"),
             ):
                 with self.assertRaises(SystemExit):
-                    self.invoke("crosspoint", *args, "-o", self.root / "bad.inkfont")
+                    self.invoke("crosspoint", *args, "-o", self.root / "bad.inkpack")
         self.assertEqual(list(self.root.iterdir()), [])
 
 

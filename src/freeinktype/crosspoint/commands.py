@@ -5,9 +5,14 @@ from pathlib import Path
 from ..output import destination
 
 
+def require_pack(path):
+    if path.suffix != ".inkpack":
+        raise ValueError("Choose a file ending in .inkpack")
+
+
 def add_commands(parser):
     commands = parser.add_subparsers(dest="operation", required=True)
-    train = commands.add_parser("train", help="Learn a custom .inkfont family from local fonts")
+    train = commands.add_parser("train", help="Learn a custom .inkpack family from local fonts")
     for name in ("regular", "bold", "italic", "bolditalic"):
         train.add_argument(
             "--" + name,
@@ -18,7 +23,7 @@ def add_commands(parser):
     train.add_argument(
         "--scripts", default="latin", help="Comma-separated selections from latin,greek,cyrillic"
     )
-    train.add_argument("-o", "--output", type=Path, required=True, help="New .inkfont file")
+    train.add_argument("-o", "--output", type=Path, required=True, help="New .inkpack file")
     build = commands.add_parser("build", help="Export a complete pre-trained C11 library")
     build.add_argument("--profile", choices=["small", "compact", "precision"], default="small")
     build.add_argument("-o", "--output", type=Path, required=True, help="New library directory")
@@ -32,7 +37,7 @@ def add_commands(parser):
             "at 15 sizes in gray and monochrome (slow). Checks mask integrity only."
         ),
     )
-    verify.add_argument("--font", type=Path, help="Also open a custom .inkfont family")
+    verify.add_argument("--font", type=Path, help="Also open a custom .inkpack family")
     verify.add_argument(
         "--sanitize", action="store_true", help="Run with AddressSanitizer and UBSan"
     )
@@ -50,8 +55,7 @@ def run(args):
         scripts = {name.strip().lower() for name in args.scripts.split(",")}
         if not scripts <= choices.keys():
             raise ValueError("Choose from latin,greek,cyrillic")
-        if args.output.suffix.lower() != ".inkfont":
-            raise ValueError("Choose a file ending in .inkfont")
+        require_pack(args.output)
         intervals = [pair for tag in sorted(scripts) for pair in choices[tag]]
         fonts = {key: getattr(args, key) for key in STYLES}
         with destination(args.output, file=True) as out:
@@ -66,4 +70,6 @@ def run(args):
     else:
         from .library import verify
 
+        if args.font is not None:
+            require_pack(args.font)
         verify(args.library, font=args.font, sanitize=args.sanitize, all_sizes=args.all_sizes)

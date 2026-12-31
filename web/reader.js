@@ -656,7 +656,7 @@ async function start() {
   function switchTypography() {
     enabled = !enabled;
     for (const id of ['footer-mode', 'skip-mode']) {
-      $(id).textContent = enabled ? 'Use your system font' : 'Use Inkfont';
+      $(id).textContent = enabled ? 'Use your system font' : 'Use FreeInkType';
     }
     compose();
   }

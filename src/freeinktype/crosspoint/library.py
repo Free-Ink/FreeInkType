@@ -77,7 +77,7 @@ def verify(library, *, font=None, sanitize=False, all_sizes=False):
         for name, sha in expected["files"].items():
             if digest(root / name) != sha:
                 raise ValueError(f"Changed library file: {name}")
-        regular, pair = work / "regular.inkfont", work / "pair.inkfont"
+        regular, pair = work / "regular.inkpack", work / "pair.inkpack"
         regular.write_bytes(family(False))
         pair.write_bytes(family(True))
         binary = work / "audit"

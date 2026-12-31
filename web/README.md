@@ -4,7 +4,20 @@ This directory builds [font.ink](https://font.ink/), the downloadable research p
 
 The **neural specimen** compiles this checkout’s small C11 library to WebAssembly. It reads the same four model assets as the embedded decoder. Web smoothing renders at triple resolution and filters the coverage for a browser display. Turn it off to see the original 42 px and 27 px masks with four levels of ink. The fixed-size example reports exact reconstruction of the training bitmaps and spacing.
 
-The **outline specimen** uses the FreeInk SDK. It supplies the typography on the page, the script atlas, three downloadable outline files, the converter and the browser kit. The two decoders have separate file formats. Check which decoder your device uses before choosing an `.inkfont` file.
+The **outline specimen** uses the FreeInk SDK. It supplies the typography on the page, the script atlas, three downloadable outline files, the converter and the browser kit. Use `.inkfont` for SDK outlines. Readers with the neural decoder install `.inkpack` families built by the [CLI](../docs/reader.md#train-a-family).
+
+The three [downloadable neural families](families/) each contain four styles.
+The live previews read the actual `.inkpack` bytes from the download ZIP and
+pass them to the C decoder with the same fallback family as the reader.
+The ZIP contains one neural pack and its license. The model works without any packs.
+The [storage comparison](measurements/family-sizes.json) includes the small model
+once and adds the uncompressed pack sizes. To reproduce it, install the CLI training
+dependencies, put the twelve source files from [the manifest](families/sources.json)
+in a directory and run `python web/measurements/family_sizes.py /path/to/fonts`.
+It checks the input hashes, trains each pack again and measures four standalone
+outline faces using the same characters. The watch results use the
+[matched builds](../docs/reproducing.md#matched-watch-builds) and
+[character and menu counts](../docs/watch.md#add-languages).
 
 ## Build
 
@@ -31,6 +44,24 @@ uv run --no-project --with playwright==1.66.1 python web/converter/check.py
 ```
 
 The checks cover offline rendering, all ten neural families in four styles, native two-bit output, desktop and mobile layouts, the PDF, the downloadable files, the converter and a browser kit on an isolated origin. Screenshots go to `build/site-qa`.
+
+## Rebuild a downloadable family
+
+Use the [reader training setup](../docs/reader.md#train-a-family). The source
+directories and SHA-256 checksums of the four input faces are in
+[sources.json](families/sources.json). Verify the files before training.
+Pass the faces as regular, bold, italic and bold italic. The Adobe filenames
+use `It` for italic and `BoldIt` for bold italic.
+
+| Output family | Source | Training options |
+| --- | --- | --- |
+| FreeInkBook | Lora | `--serif --scripts latin,cyrillic` |
+| FreeInkClear | Source Sans 3 | `--scripts latin,greek,cyrillic` |
+| FreeInkMono | Source Code Pro | `--scripts latin` |
+
+Write to a fresh output directory. Verify the trained family against the
+small library before replacing its copy in `web/families/`. Keep the
+copyright notices and SIL Open Font License with each family.
 
 ## Edition data
 

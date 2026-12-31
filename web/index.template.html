@@ -43,12 +43,12 @@
 <style>{{STYLE}}</style>
 </head>
 <body id="top">
-<a class="skip" href="#engine">Skip to the paper</a>
+<a class="skip" href="#case-studies">Skip to the paper</a>
 <button class="skip js" id="skip-mode">Use your system font</button>
 <header>
 <a class="brand" href="#top"><img src="{{MARK}}" width="40" height="40" alt="">FreeInk Research</a>
 <nav aria-label="Sections">
-<a href="#neural">Neural</a><a class="js" href="#type">Outlines</a><a href="#files">Downloads</a><a class="converter-link" href="https://font.ink/convert/" aria-label="SDK converter for outline fonts">SDK converter</a><a href="https://font.ink/web/">Web</a><a href="#engine">Research</a>
+<a href="#files">Downloads</a><a href="https://font.ink/convert/">Converter</a><a href="https://font.ink/web/">Web</a><a href="#case-studies">Research</a>
 </nav>
 <a id="print" href="data:application/pdf;base64,{{PDF}}" download="FreeInkType.pdf" aria-label="Whitepaper — download FreeInkType PDF">Whitepaper</a>
 </header>
@@ -57,8 +57,8 @@
 <h1 id="wordmark"><span>FreeInk<em>Type</em></span><svg id="title" aria-hidden="true"></svg></h1>
 <div class="opening" data-card="{{PUBLIC_COUNT}} visible characters in {{FULL_MB}} MB of outline data">
 <h2 data-easy="How small screens draw letters">Fonts for<br><em>embedded</em> devices</h2>
-<p data-easy="A tiny device can draw thousands of different letters.">Draw thousands of characters with compact outlines or <a href="#neural">neural fonts</a>.</p>
-<div class="links"><a class="read js" href="#type">Try the outlines</a><button id="eli5" class="js" type="button" data-eli5 aria-pressed="false">Just ELI5</button></div>
+<p data-easy="A tiny device can draw thousands of different letters.">Draw 41,503 characters with {{MODEL_KB}} KB of <a href="#neural">neural fonts</a>, or scale your own outlines.</p>
+<div class="links"><a class="read" href="#files">Choose a renderer</a><button id="eli5" class="js" type="button" data-eli5 aria-pressed="false">Just ELI5</button></div>
 </div>
 <figure id="proof" aria-label="A selection from FreeInk Serif">
 <figcaption class="spec-meta js"><span>FreeInk Serif</span><span id="position" aria-live="polite"></span></figcaption>
@@ -66,20 +66,20 @@
 <img class="static-spread" src="data:image/svg+xml;base64,{{FRONT}}" alt="FreeInk Serif in nine scripts">
 <div class="picker js"><span id="note">Select a character</span><button id="prev" aria-label="Previous nine characters">←</button><button id="next" aria-label="Next nine characters">→</button></div>
 </figure>
-<small class="type-note">These nine characters come from a separate {{SERIF_MB}} MB FreeInk Serif file. <span>This website draws its headings and body text live from .inkfont files.</span></small>
+<small class="type-note">These nine characters come from FreeInk Serif, a {{SERIF_MB}} MB outline font. <span>This site draws its headings and body text from the same outline collection.</span></small>
 <a href="#atlas" id="sampler" class="js" aria-label="Explore all 504 characters in the script atlas"></a>
 </section>
 
 <section id="neural" class="feature" aria-labelledby="neural-heading">
 <div class="section-head">
 <h2 id="neural-heading">Neural <em>fonts.</em></h2>
-<p>Use the standalone <a href="https://github.com/Free-Ink/FreeInkType">FreeInkType CLI</a> to build neural fonts on your computer. <span data-easy="A small program on the device draws the letters.">On the device, a C decoder draws the letters from the model.</span></p>
+<p data-easy="Teach the model the letters once. Your device draws the ones it needs.">Embed a trained model and draw each character on demand. No font files to install.</p>
 </div>
 <div class="neural-comparison">
 <div class="neural-method">
 <div>
-<h3>Scalable <em>type</em></h3>
-<p data-easy="Make a letter bigger and the reader draws it again. A curve can look a little different from the original.">Readers can change the text size on any page. One model draws each letter on demand at the size they choose.</p>
+<h3>Books in <em>more scripts</em></h3>
+<p data-easy="Our e-reader needed an extra font for Japanese books. We taught it to draw the characters itself.">Our e-reader needed a font on the SD card to display Japanese books. We built in a {{MODEL_KB}}&nbsp;KB model that drew <strong>41,503 characters</strong> across ten families.</p>
 </div>
 <figure class="neural-sample">
 <div class="neural-live js">
@@ -94,7 +94,7 @@
 <option value="4">IBM Plex Sans</option>
 <option value="5">Literata</option>
 <option value="6">Bitter</option>
-<option value="7">Merriweather</option>
+<option value="7" selected>Merriweather</option>
 <option value="8">Alegreya</option>
 <option value="9">Gentium</option>
 </select>
@@ -103,25 +103,25 @@
 <label><input type="checkbox" id="neural-smooth" aria-controls="neural-preview" checked>Web smoothing</label>
 </div>
 </div>
-<figcaption class="neural-static">The reader offers Atkinson, Inter, Noto Sans, Alef, IBM Plex Sans, Literata, Bitter, Merriweather, Alegreya and Gentium. The live sample requires JavaScript and WebAssembly.</figcaption>
+<figcaption class="neural-static">The reader included Atkinson, Inter, Noto Sans, Alef, IBM Plex Sans, Literata, Bitter, Merriweather, Alegreya and Gentium. The live sample requires JavaScript and WebAssembly.</figcaption>
 </figure>
 <div>
-<p class="caption" data-easy="Try changing the font. Latin letters change most. The ten fonts share many other letters, including the Korean syllables.">The smallest model fits <strong>10 families in {{MODEL_KB}} KB</strong>. Together they cover <strong>41,503 Unicode characters</strong>, including spaces and ligatures. The families share many scripts, including Han and Hangul.</p>
-<a class="read" href="https://github.com/Free-Ink/FreeInkType/blob/main/docs/reader.md">Build the C library →</a>
+<p class="caption">Each family had its own Latin lettering. All ten shared the same Han and Hangul data.</p>
+<a class="read" href="#reader-results">How the reader drew a page ↓</a>
 </div>
 </div>
 <div class="neural-method">
 <div>
-<h3>Exact <em>pixels</em></h3>
-<p data-easy="Pick a size for your menu. The device puts every dot back in its place, even the one over the letter i.">Design a button label at 14 px and FreeInkType reproduces it pixel for pixel. The letters keep their spacing, so the label still fits.</p>
+<h3>More languages, <em>less flash</em></h3>
+<p>Changing the menu language on our watch required a download. We built in 19 translations alongside English and expanded the fonts from <strong>1,833 to 3,528 characters</strong>.</p>
 </div>
-<figure class="pixel-test" aria-label="Fixed-size font test results">
-<div><span>43,688</span>glyphs tested</div>
-<div><span>0</span>pixels changed</div>
+<figure class="pixel-test" aria-label="Fixed-size smartwatch results">
+<div><span>19</span>more locales</div>
+<div><span>22 KB</span>less flash overall</div>
 </figure>
 <div>
-<p class="caption" data-easy="We checked three collections of fonts. Every letter looked the same and took up the same space as in the source font.">We tested three font collections after compression. Every letter, symbol and emoji matched the source font in shape and spacing. A letter tested at two sizes counts twice.</p>
-<a class="read" href="https://github.com/Free-Ink/FreeInkType/blob/main/docs/watch.md">Train a fixed-size font →</a>
+<p class="caption">Notifications gained regular and bold Cyrillic at five sizes. Every original glyph kept its pixels and spacing.</p>
+<a class="read" href="#watch-results">See the three watch builds ↓</a>
 </div>
 </div>
 </div>
@@ -129,8 +129,8 @@
 
 <section id="type" class="feature js" aria-labelledby="type-heading">
 <div class="section-head">
-<h2 id="type-heading">Try <em>your text.</em></h2>
-<p data-easy="Type your name or a word you know. Pick a letter to see its outline up close. This browser font has more characters than the one built into the reader.">Explore {{SERIF_COUNT}} characters in FreeInk Serif, the larger SDK outline font we use in the browser. Type a name, paste a line or enter a Unicode value. Switch to FreeInk Han to browse the reader’s {{KEYS}} characters for Chinese and Japanese.</p>
+<h2 id="type-heading">Try the <em>outlines.</em></h2>
+<p data-easy="Type a word and zoom in. The device draws the same curves at every size.">For fine type at any size, convert a TrueType face to an <strong>.inkfont</strong> file. The FreeInk SDK draws each curve at the size you request. Explore the {{SERIF_COUNT}} characters in FreeInk Serif.</p>
 </div>
 <div class="toolbar">
 <label>Font file
@@ -167,9 +167,46 @@
 </section>
 
 <section id="files" class="feature" aria-labelledby="files-heading">
+<h2 id="files-heading">What does your <em>device need?</em></h2>
+<div class="file-choice">
+<div>
+<h3>Many languages at preset sizes</h3>
+<p>Embed the {{MODEL_KB}} KB <strong>neural model</strong>. It draws 41,503 characters across ten families on demand. No font installation required.</p>
+<a href="https://github.com/Free-Ink/FreeInkType/blob/main/docs/reader.md#build-the-library">Get the model →</a>
+</div>
+<div>
+<h3>Fine detail at any size</h3>
+<p>Convert your typeface to a standalone <strong>.inkfont</strong> file and scale its curves to any size. FreeInk Han used {{HAN_FILE_SAVING}} less space than a TrueType subset covering the same {{KEYS}} characters.</p>
+<a href="#outlines">Get outline fonts ↓</a>
+</div>
+<div>
+<h3>More families for your model</h3>
+<p>Already using neural fonts? Load an <strong>.inkpack</strong> to add a family in up to four styles. These packs reuse the model’s shared scripts and take {{FAMILY_RANGE}} KB each.</p>
+<a href="#families">Get neural packs ↓</a>
+</div>
+</div>
+<div id="families">
+<div class="family-head">
+<h3>Neural add-ons <em>.inkpack</em></h3>
+<div id="family-controls" class="neural-controls" hidden>
+<label>Style <select id="family-style"><option value="0">Regular</option><option value="1">Bold</option><option value="2">Italic</option><option value="3">Bold italic</option></select></label>
+<label><input type="checkbox" id="family-smooth" checked>Web smoothing</label>
+</div>
+</div>
+{{FAMILIES}}
+<p class="caption">Each ZIP includes regular, bold, italic and bold italic in one pack, plus the license. <span class="family-preview-note">Turn off web smoothing to see the device’s four shades.</span></p>
+<div class="install">
+<h3>Load a pack in C</h3>
+<div>
+<p>Open the model with <code>fin_open()</code>, then pass the pack to <code>fin_pack_open()</code>. Set <code>FinFace.pack</code> and keep the pack and its aligned, read-only data alive while drawing.</p>
+<div class="file-actions"><a href="https://github.com/Free-Ink/FreeInkType/blob/main/docs/reader.md#train-a-family">Train your own family →</a><a href="https://github.com/Free-Ink/FreeInkType/blob/main/docs/reader.md#load-a-family">Read the integration guide →</a></div>
+</div>
+</div>
+</div>
+<div id="outlines">
 <div class="section-head">
-<h2 id="files-heading">Download <em>SDK outlines.</em></h2>
-<p data-easy="Pick Serif for books in many languages, Sans for menus, or Han to try different ways of writing Chinese and Japanese characters.">FreeInk Serif covers the most writing systems, including written Cantonese. FreeInk Sans supplies the interface text. FreeInk Han lets you compare Chinese and Japanese forms of the same character.</p>
+<h3>Standalone outlines <em>.inkfont</em></h3>
+<p>Choose a family below or convert your own typeface. Include the scripts you need from the source font. The FreeInk SDK draws directly from the file.</p>
 </div>
 <div class="file-list">
 <div><a download="FreeInkSerif.inkfont">FreeInkSerif.inkfont</a><span>Noto Serif Extended · four styles and companion faces</span><small>{{VISIBLE_0}} characters</small><small>{{DISPLAY_SIZE_0}}</small></div>
@@ -177,9 +214,10 @@
 <div><a download="FreeInkHan.inkfont">FreeInkHan.inkfont</a><span>Noto Sans CJK · Han, kana and related characters</span><small>{{VISIBLE_2}} characters</small><small>{{DISPLAY_SIZE_2}}</small></div>
 </div>
 <p class="caption" data-easy="We counted the characters you can see. The file also holds things like spaces.">Counts include visible characters in the regular style. File sizes include headers and indexes.</p>
-<div class="file-actions"><a href="https://font.ink/convert/">Convert a TTF to SDK outlines →</a><a class="js" id="license" download="Edition-LICENSE.txt">Download licenses ↓</a><a href="#credits" id="read-credits">Read credits and licenses</a><a href="#compression">Storage on the reader ↓</a></div>
-<p class="caption">These downloads and the converter are for SDK outlines only. For neural fonts, use the <a href="https://github.com/Free-Ink/FreeInkType">FreeInkType CLI</a>.</p>
-<p id="unavailable" class="caption">The interactive specimen and font downloads require JavaScript and WebAssembly. You can still read the paper, download its PDF and inspect the data below.</p>
+<div class="file-actions"><a href="https://font.ink/convert/">Convert your own font →</a><a class="js" id="license" download="Edition-LICENSE.txt">Download licenses ↓</a><a href="#credits" id="read-credits">Read credits and licenses</a><a href="#compression">Storage on the reader ↓</a></div>
+<p class="caption"><a href="https://github.com/Free-Ink/freeink-sdk/blob/main/libs/font/FreeInkNoto/CARD-FONTS.md">Load an outline file in your app →</a></p>
+<p id="unavailable" class="caption">The interactive specimen and outline downloads require JavaScript and WebAssembly. The neural ZIP files and PDF are available without them.</p>
+</div>
 </section>
 
 <section id="atlas" class="feature js" aria-labelledby="atlas-heading">
@@ -201,9 +239,37 @@
 </dialog>
 </section>
 <div class="paper">
-<aside aria-label="Paper sections"><a href="#engine">01 &nbsp; Scalable type</a><a href="#bench">02 &nbsp; Reader tests</a><a href="#gray">03 &nbsp; Shading</a><a href="#compression">04 &nbsp; Font storage</a><a href="#methods">05 &nbsp; Methods</a><a href="#edition">06 &nbsp; Reading samples</a></aside>
+<aside aria-label="Paper sections"><a href="#case-studies">Case studies</a><a href="#engine">01 &nbsp; Scalable type</a><a href="#bench">02 &nbsp; Reader tests</a><a href="#gray">03 &nbsp; Shading</a><a href="#compression">04 &nbsp; Font storage</a><a href="#methods">05 &nbsp; Methods</a><a href="#edition">06 &nbsp; Reading samples</a></aside>
 
 <article>
+<section class="font-studies" id="case-studies">
+<div class="label">Case studies</div>
+<h2>Neural fonts on two devices</h2>
+<h3 id="reader-results">Japanese text on an e-reader</h3>
+<p>The e-reader originally needed a separate bitmap font for each size of Japanese text. The embedded model rendered all 15 sizes (17–46 px) without a font on the SD card.</p>
+<p>Ten families shared {{MODEL_KB}} KB of model data covering 41,503 characters, including 20,992 basic Han characters and 11,172 modern Hangul syllables.</p>
+<div class="file-actions"><a href="https://github.com/Free-Ink/FreeInkType/blob/main/docs/reader.md#build-the-library">Build the C11 library →</a><a href="#families">Explore optional families ↑</a></div>
+<details id="font-cost">
+<summary>How much space does another family take?</summary>
+<p>Book alone took less space as outlines. With all three families, sharing one model used less space. <span class="cost-hint" hidden>Select families to recalculate the totals.</span></p>
+{{FAMILY_COST}}
+<p class="caption">Both totals cover the same characters and four styles per family. The neural total includes the model once. Figures exclude decoder code and RAM.</p>
+</details>
+<h3 id="watch-results">Smartwatch menus and notifications</h3>
+<p>Japanese menus originally required a language pack. We compressed the translations with a shared dictionary and added 19 more locales to the watch’s built-in English menus.</p>
+<p>We trained the fixed-size model on the watch’s notification fonts and added missing Cyrillic letters and symbols. Regular and bold each gained 375 characters at 14, 18, 24, 28 and 36 px.</p>
+<table aria-label="Three smartwatch builds, including app and system resources">
+<thead><tr><th scope="col">Locales added</th><th scope="col">Characters</th><th scope="col">Flash saved</th></tr></thead>
+<tbody>
+<tr><th scope="row">8</th><td>585 → 990</td><td>10 KB</td></tr>
+<tr><th scope="row">16</th><td>1,833 → 2,701</td><td>42 KB</td></tr>
+<tr><th scope="row">19</th><td>1,833 → 3,528</td><td>22 KB</td></tr>
+</tbody>
+</table>
+<p class="caption">Added locales included regional variants and partial translations. On the watch that gained 19 locales, system resources shrank by 98 KB and the app grew by 76 KB in a separate flash region.</p>
+<p>Across three watches, all 43,688 glyphs retained their original pixels and spacing.</p>
+<div class="file-actions"><a href="https://github.com/Free-Ink/FreeInkType/blob/main/docs/watch.md">Train fixed-size fonts →</a><a href="https://github.com/Free-Ink/FreeInkType/blob/main/docs/reproducing.md#matched-watch-builds">Reproduce the measurements →</a></div>
+</section>
 <section id="engine">
 <div class="label">§ 1 &nbsp; The FreeInk SDK outline engine</div>
 <h2>One outline, many sizes</h2>
@@ -234,7 +300,7 @@
 </figure>
 <p data-easy="When a line covers only part of a square, the reader colors it gray. That makes curves look smoother.">At the edge of a stroke, the renderer measures how much of each pixel lies inside the letter. It records that coverage in four shades. A single byte holds four pixels.</p>
 <h3 data-easy="How much room does that save?">67 font families on an SD card</h3>
-<p data-easy="We packed the same 67 font families onto a memory card two ways. Saving the shapes took 72.7% less space than saving pictures at six sizes.">We measured a separate catalog of 67 families on an SD card. Both versions contained the same families.</p>
+<p data-easy="We packed the same 67 font families onto a memory card two ways. Saving the shapes took 72.7% less space than saving pictures at six sizes.">Our test catalog held six bitmap sizes of each family on the card. We converted the same 67 families to scalable outlines. A change in text size then required only a new drawing of each letter.</p>
 <figure class="chart"><figcaption>SD card storage · 67 font families · decimal MB</figcaption>
 <div class="bar"><span>Six bitmap sizes</span><b>934.2</b></div><div class="track"><i style="width:100%"></i></div>
 <div class="bar"><span>One outline file per family</span><b>254.6</b></div><div class="track"><i style="width:27.25%"></i></div>
@@ -416,7 +482,7 @@
 <p data-easy="The same drawing program works on the reader and in your browser.">The same engine that runs on the reader draws these words in your browser through WebAssembly. The browser wraps lines and supplies system text for some controls and missing characters.</p>
 <p data-easy="Some letters change shape or join together in a word. Drawing each letter on its own is only one part of making a whole line easy to read.">The specimen shows individual shapes. Reading a full line can also require joining letters, positioning marks and arranging text in the right direction.</p>
 <p class="caption">The font files, engine, paper and measurement tables all work offline.</p>
-<div class="downloads"><a class="js" href="#type">Try the specimen ↑</a><a class="js" href="#atlas">Explore the atlas ↑</a><a href="#files">The three files ↑</a></div>
+<div class="downloads"><a class="js" href="#type">Try the specimen ↑</a><a class="js" href="#atlas">Explore the atlas ↑</a><a href="#files">Font downloads ↑</a></div>
 </section>
 </article></div>
 </main>

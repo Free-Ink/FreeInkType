@@ -1,7 +1,7 @@
 {
-  "crosspoint/Inter.inkfont": "0abf823e4a30a0186a43047655d523f72814f6c93e42fdab37d43975b56c714a",
-  "crosspoint/Literata.inkfont": "fea12366aab77aa9f124dbb9dca9ac9ce93852a9879334b484539aed3b5e27fa",
-  "crosspoint/NotoSans.inkfont": "64a0cc34e1153e60185d7f6c57a11713ac1ce1c9749d823c2df19a1763a5e658",
+  "crosspoint/Inter.inkpack": "0abf823e4a30a0186a43047655d523f72814f6c93e42fdab37d43975b56c714a",
+  "crosspoint/Literata.inkpack": "fea12366aab77aa9f124dbb9dca9ac9ce93852a9879334b484539aed3b5e27fa",
+  "crosspoint/NotoSans.inkpack": "64a0cc34e1153e60185d7f6c57a11713ac1ce1c9749d823c2df19a1763a5e658",
   "crosspoint/compact/data/Books.net": "8d4ed24440f66e32363db4115ef7da102745745fda1bac361c119d08ee41477a",
   "crosspoint/compact/data/Han.snet": "12563a5ce48e905dd85a50920aedb2cdfe2e6895d06c64d5a35c6e44d5b6302f",
   "crosspoint/compact/data/Hangul.krp": "225384d88defe8cb0ce39e54b6bc87f420d05caf67ff5c3589148830977de4f3",
