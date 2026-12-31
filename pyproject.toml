@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "freeinktype"
+version = "0.1.0"
+description = "Train exact watch fonts, fit scalable reader fonts, and export embedded C runtimes"
+requires-python = ">=3.11"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE.md"]
+dependencies = []
+
+[project.optional-dependencies]
+pebble = ["polib>=1.2", "freetype-py>=2.5", "numpy>=1.26", "uharfbuzz>=0.45", "torch>=2.4"]
+crosspoint = ["fonttools>=4.50", "freetype-py>=2.5", "uharfbuzz>=0.45"]
+
+[project.scripts]
+freeinktype = "freeinktype.cli:main"
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
+[tool.ruff]
+line-length = 100

@@ -1,0 +1,7 @@
+include LICENSE NOTICE.md
+include docs/reader.md docs/watch.md docs/reproducing.md docs/reference-requirements.txt
+include tests/test_portable.py
+include tools/measure_rv32.py
+global-exclude .DS_Store *.pyc
+prune .local
+prune inputs

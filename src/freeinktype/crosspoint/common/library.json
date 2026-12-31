@@ -1,0 +1,7 @@
+{
+  "name": "FreeInkNeural",
+  "version": "0.1.0",
+  "description": "Flash-resident multilingual reader fonts with a fixed-point C11 rasterizer.",
+  "platforms": "*",
+  "frameworks": "*"
+}
