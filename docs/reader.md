@@ -31,23 +31,26 @@ cmake --build out/build
 The default export includes `CMakeLists.txt`, `library.json`, `include/FreeInkNeural.h`,
 the C sources, notices, four binary assets and a manifest with their hashes.
 Use `add_subdirectory` and link `FreeInkNeural`, or place the export in a
-PlatformIO project's library directory. The generated C includes the four
-assets. **Do not also link the files under `data/`.**
+PlatformIO project's library directory. The generated C includes the
+selected assets. **Do not also link the files under `data/`.**
 
 For [hinted monochrome menus](hinted-ui.md), add `--hinted-ui` to the build
 command. One scalable fit for Noto Sans adds 32,478 bytes of weights and
 kerning data. Keep menu widths separate from book widths in the cache.
 
-Choose a profile before compiling. All three expose the same families and
-character set. More space buys the reader a finer representation. The profile
-selects pretrained weights. Rebuilding a library regenerates the edge table
-and embedded data and does not retrain the multilingual model.
+Choose a profile before compiling. All four expose the same families and
+character set. The `compact` and `precision` profiles spend more space on
+finer detail. The `regional` profile keeps the `small` book families and
+adds Japanese forms and Korean serif. Exporting a library regenerates the
+edge table and embeds pretrained weights. It requires no training tools.
 
-| Profile | Four input files | RV32 code and read-only data | Static RAM |
+| Profile | Model bytes | RV32 code and read-only data | Static RAM |
 | --- | ---: | ---: | ---: |
-| `small` | 542,550 B | 586,375 B | 5,796 B |
-| `compact` | 605,142 B | 657,975 B | 5,796 B |
-| `precision` | 733,526 B | 785,421 B | 5,796 B |
+| `small` | 542,550 B | 586,409 B | 5,796 B |
+| `compact` | 605,142 B | 658,003 B | 5,796 B |
+| `precision` | 733,526 B | 785,449 B | 5,796 B |
+| `regional` | 758,526 B | 810,211 B | 5,824 B |
+| `regional --hinted-ui` | 791,004 B | 843,531 B | 5,896 B |
 
 These are unlinked object totals with `riscv32-esp-elf-gcc` 14.2.0,
 `-march=rv32imc -mabi=ilp32 -Os`. They exclude the caller, stack, display,
@@ -55,6 +58,28 @@ text layout, bitmap cache and optional family packs. Use the final firmware
 map for an app partition decision. From the source checkout, run
 `python tools/measure_rv32.py out/reader` with the Espressif toolchain in
 `PATH` to repeat the object measurement.
+
+## Japanese and Korean text
+
+```sh
+freeinktype crosspoint build --profile regional --hinted-ui -o out/regional
+freeinktype crosspoint verify out/regional
+```
+
+Set `FinFace.region` to `FIN_JAPANESE` for Japanese text, including titles.
+The regional profile selects 4,231 Japanese forms in the basic Han block.
+The additional forms were fitted to Noto Sans CJK JP. The decoder uses
+the default drawing where the model has no alternate. Include the
+region in the glyph cache key. A regional change can alter the shape while
+the advance stays at one em.
+
+The family selects the Hangul style independently of language. The five
+serif families and packs trained with `--serif` share one model trained on
+Noto Serif KR. It covers all 11,172 modern syllables. The model places
+consonant and vowel shapes with the same decoder and workspace used for
+sans. Bold and italic are synthesized. Use `fin_advance` for spacing and
+invalidate cached lines when switching profiles. The serif advance is
+966 units per 1,000. Other profiles use the shared sans model for Hangul.
 
 ## Load a family
 
@@ -100,7 +125,8 @@ like `'Inter.ttf@wght=700'`. The default selection is Latin and book
 punctuation. Use `--scripts latin,greek,cyrillic` for a wider selection. Each
 style uses the available characters in those ranges. The trainer skips
 blank placeholders. Check the printed form counts against the original
-family. `--serif` selects the serif reconstruction and Han style.
+family. `--serif` selects the serif reconstruction and Han style, plus
+Korean serif in the `regional` profile.
 
 The compiler measures advances and fits a pair adjustment table. For each
 form, it selects one binary grid and trains a shared projection to reproduce

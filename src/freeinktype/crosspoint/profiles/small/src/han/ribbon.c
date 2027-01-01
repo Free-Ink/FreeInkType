@@ -254,7 +254,8 @@ static const int8_t* lens(SNStyle s) {
 }
 
 static int weight_offset(SNStyle style, int strokes) {
-  if (style.mono) return 0;
+  // Match bold kana while leaving more space between strokes in dense characters.
+  if (style.mono) return style.bold ? sn_clip(375 - 14 * strokes, 88, 350) : 0;
   if (style.serif) return style.bold ? 105 : 78;
   const int pressure = style.bold ? 448 - 11 * strokes : 258 - 7 * strokes;
   const int small = sn_clip((30 - (int)style.px) * 2, 0, 26);
@@ -270,7 +271,7 @@ int sn_outline(const SNModel* m, const void* pressure, size_t bytes, SNDrawing* 
   const int8_t* curve = lens(style);
   int weightOffset = weight_offset(style, d->count);
   if(curve) weightOffset+=pressure_change(d->count,style.px,curve+34);
-  const int maxInk = style.mono || style.serif ? 610 : 768;
+  const int maxInk = (style.mono ? !style.bold : style.serif) ? 610 : 768;
   for (unsigned j = 0; j < d->count; ++j) {
     SNStroke* s = d->strokes + j;
     if (s->tag >= m->tag_count) return 0;

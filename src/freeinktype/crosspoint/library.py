@@ -11,7 +11,7 @@ from pathlib import Path
 from . import compile_edge_model, embed
 
 HERE = Path(__file__).resolve().parent
-PROFILES = ("small", "compact", "precision")
+PROFILES = ("small", "compact", "precision", "regional")
 
 
 def files(root):
@@ -27,7 +27,9 @@ def build(profile, out, *, quiet=False, hinted_ui=False):
         raise ValueError("Unknown firmware profile")
     # The profile overrides some common sources. Never include local experiments.
     inventory = (HERE / "exports.txt").read_text().splitlines()
-    for folder in ("common", f"profiles/{profile}"):
+    # Regional preserves the small profile's Han strokes, rasterizer and book families.
+    layers = ("common", "profiles/small") if profile == "regional" else ("common",)
+    for folder in (*layers, f"profiles/{profile}"):
         for name in inventory:
             if not name.startswith(folder + "/"):
                 continue
@@ -41,7 +43,9 @@ def build(profile, out, *, quiet=False, hinted_ui=False):
             shutil.copyfile(src, dst)
     compiled = compile_edge_model.header((HERE / "edges.ecn").read_bytes())
     (out / "src/edge_table.h").write_text(compiled)
-    sizes = embed.generate(out, out / "src", hinted_ui=hinted_ui)
+    sizes = embed.generate(
+        out, out / "src", hinted_ui=hinted_ui, serif_hangul=profile == "regional"
+    )
     report = {
         "format": 1,
         "profile": profile,
@@ -92,6 +96,8 @@ def verify(library, *, font=None, sanitize=False, all_sizes=False):
             flags.append("-DFIT_ALL_SIZES")
         if hinted_ui:
             flags.append("-DFIT_HINTED_UI")
+        if profile == "regional":
+            flags.append("-DFIT_REGIONAL")
         sources = [root / k for k in expected["files"] if k.startswith("src/") and k.endswith(".c")]
         subprocess.run(
             [

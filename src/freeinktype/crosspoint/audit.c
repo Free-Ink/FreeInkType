@@ -165,9 +165,34 @@ static void hinted_ui(void) {
 }
 #endif
 
+#ifdef FIT_REGIONAL
+static void regional(void) {
+  FinFace sans = {.family = FIN_NOTO_SANS, .pixels = 25};
+  FinFace serif = {.family = FIN_MERRIWEATHER, .pixels = 25};
+  distinct(sans, 0x623b, 0x623b, FIN_JAPANESE);  // 戻
+  sans.region = FIN_JAPANESE;
+  distinct(sans, 0x56fd, 0x56ef, FIN_JAPANESE);  // 国 / 囯
+
+  // Hangul follows the family even when the surrounding book is in another language.
+  assert(fin_advance(sans, 0xd0c0) == 920 && fin_advance(serif, 0xd0c0) == 966);
+  for (unsigned px = 17; px <= 46; ++px) {
+    sans.pixels = serif.pixels = px;
+    distinct(serif, 0xd0c0, 0xb2e4, FIN_DEFAULT);  // 타 / 다
+    uint8_t regular[sizeof raster];
+    unsigned bytes = draw(sans, 0xd55c);
+    memcpy(regular, raster, bytes);
+    unsigned second = draw(serif, 0xd55c);
+    assert(second != bytes || memcmp(regular, raster, bytes));
+  }
+}
+#endif
+
 static void builtin(void) {
   assert(!fin_covers(65));
   assert(fin_open() && fin_open());
+#ifdef FIT_REGIONAL
+  regional();
+#endif
 #ifdef FIT_HINTED_UI
   hinted_ui();
 #endif
@@ -257,6 +282,18 @@ static void pack(const char* path, bool bold) {
   assert(fin_kern(face, 0x1ea0, 0x1e7c) == adjustment);
   FinFace built_in = face;
   built_in.pack = NULL;
+#ifdef FIT_REGIONAL
+  // The two-style fixture requests serif even though the host face is sans.
+  assert(selected.serif == bold);
+  FinFace korean = built_in;
+  korean.family = selected.serif ? FIN_MERRIWEATHER : FIN_NOTO_SANS;
+  assert(fin_advance(face, 0xd55c) == fin_advance(korean, 0xd55c));
+  uint8_t expected[sizeof raster];
+  unsigned bytes = draw(korean, 0xd55c);
+  memcpy(expected, raster, bytes);
+  unsigned rendered = draw(face, 0xd55c);
+  assert(rendered == bytes && !memcmp(expected, raster, bytes));
+#endif
   assert(fin_kern(built_in, 'A', 0x2019) < 0);
   assert(fin_kern(face, 'A', 0x2019) == 0);
   assert(fin_kern(built_in, 0x05d0, 0x05e6) < 0);

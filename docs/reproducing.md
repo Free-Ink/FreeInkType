@@ -83,7 +83,7 @@ freeinktype reproduce --inputs inputs -o out/reference --sanitize
 ```
 
 The CLI checks 147 input hashes before training. It runs the three board fits, trains three custom families, exports all
-three reader libraries and tests their C decoders. It compares 36 files
+four reader libraries and tests their C decoders. It compares 43 files
 against [the reference manifest](../src/freeinktype/reference.json).
 On success, `verified.json` lists those hashes. A different hash is
 reported even if the native decoder passes. To retain nonreference output,

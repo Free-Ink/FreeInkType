@@ -40,6 +40,7 @@ common/licenses/shared/NotoSansTamil.txt
 common/licenses/shared/NotoSansTelugu.txt
 common/licenses/shared/NotoSansThaana.txt
 common/licenses/shared/NotoSerif.txt
+common/licenses/shared/NotoSerifKR.txt
 common/licenses/shared/NotoSerifNyiakengPuachueHmong.txt
 common/licenses/shared/OlChiki.txt
 common/licenses/shared/Osage.txt
@@ -82,6 +83,10 @@ profiles/precision/data/checksums.json
 profiles/precision/src/coverage.c
 profiles/precision/src/edge.h
 profiles/precision/src/field.c
+profiles/regional/data/Books.net
+profiles/regional/data/HangulSerif.krp
+profiles/regional/data/checksums.json
+profiles/regional/src/regions.h
 profiles/small/data/Books.net
 profiles/small/data/Han.snet
 profiles/small/data/checksums.json

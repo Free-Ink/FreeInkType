@@ -20,12 +20,15 @@ def append_assets(data, inputs, lines, sizes):
         lines.append("};")
 
 
-def generate(root, directory, *, hinted_ui=False):
+def generate(root, directory, *, hinted_ui=False, serif_hangul=False):
     directory.mkdir(parents=True, exist_ok=True)
     header = directory / "FreeInkNeuralData.inc"
     lines = ["// Generated from the immutable font assets."]
     sizes = {}
     append_assets(root / "data", INPUTS, lines, sizes)
+    if serif_hangul:
+        lines.append("#define FIN_SERIF_HANGUL 1")
+        append_assets(root / "data", {"HangulSerif.krp": "HANGUL_SERIF"}, lines, sizes)
     if hinted_ui:
         lines.append("#define FIN_HINTED_UI 1")
         append_assets(root / "hints", HINTS, lines, sizes)

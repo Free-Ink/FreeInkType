@@ -286,11 +286,12 @@ class PortableTests(unittest.TestCase):
                 read_header(bad)
 
     def test_reader_profiles_are_reproducible(self):
-        expected = {"small": 542550, "compact": 605142, "precision": 733526}
+        expected = {"small": 542550, "compact": 605142, "precision": 733526, "regional": 758526}
         for name in library.PROFILES:
             report = library.build(name, self.root / name, quiet=True)
             self.assertEqual(report["model_bytes"], expected[name])
-            self.assertEqual(len(report["assets"]), 4)
+            self.assertEqual(len(report["assets"]), 5 if name == "regional" else 4)
+            self.assertEqual("HangulSerif.krp" in report["assets"], name == "regional")
             self.assertFalse((self.root / name / "hints").exists())
             self.assertTrue((self.root / name / "src/FreeInkNeuralData.inc").exists())
         stale = self.root / "small/src/stale.c"
@@ -329,6 +330,15 @@ class PortableTests(unittest.TestCase):
         (out / "hints/Menu.net").write_bytes(b"invalid")
         with self.assertRaisesRegex(ValueError, "Changed library file: hints/Menu.net"):
             library.verify(out)
+
+    def test_regional_profile_with_hinted_menus(self):
+        out = self.root / "regional"
+        self.invoke("crosspoint", "build", "--profile", "regional", "--hinted-ui", "-o", out)
+        report = json.loads((out / "freeinktype.json").read_text())
+        self.assertEqual(report["model_bytes"], 791004)
+        self.assertEqual(report["assets"]["HangulSerif.krp"], 50088)
+        self.assertIn("licenses/shared/NotoSerifKR.txt", report["files"])
+        library.verify(out)
 
     def test_invalid_export_assets(self):
         manifest = self.root / "freeinktype.json"

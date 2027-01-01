@@ -19,6 +19,9 @@ static struct {
 #endif
   SNModel han;
   FIHangul hangul;
+#ifdef FIN_SERIF_HANGUL
+  FIHangul hangulSerif;
+#endif
   bool ready;
 } model;
 
@@ -48,6 +51,9 @@ static struct {
 
 bool fin_open(void) {
   if (model.ready) return true;
+#ifdef FIN_SERIF_HANGUL
+  if (!krp_open(&model.hangulSerif, HANGUL_SERIF, sizeof(HANGUL_SERIF))) return false;
+#endif
 #ifdef FIN_HINTED_UI
   if (!field_open(&model.menu, MENU, sizeof(MENU), true) ||
       !gpos_open(&model.menuPairs, MENU_PAIRS, sizeof(MENU_PAIRS))) {
@@ -68,6 +74,7 @@ static bool allowed(uint32_t cp) {
 }
 
 static unsigned style(FinFace face) { return face.flags & (FIN_BOLD | FIN_ITALIC); }
+static bool is_serif(FinFace face) { return face.pack ? face.pack->serif : face.family >= FIN_LITERATA; }
 
 static unsigned available(const FinPack* pack, unsigned requested) {
   if (pack->styles & (1u << requested)) return requested;
@@ -194,7 +201,12 @@ static int weight(unsigned flags) { return (flags & FIN_BOLD) ? 20 : 0; }
 int fin_advance(FinFace face, uint32_t cp) {
   if (!allowed(cp) || face.family >= FIN_FAMILY_COUNT) return -1;
   if (han(cp)) return 1000;
-  if (hangul(cp)) return 920 + weight(face.flags);
+  if (hangul(cp)) {
+#ifdef FIN_SERIF_HANGUL
+    if (is_serif(face)) return 966;
+#endif
+    return 920 + weight(face.flags);
+  }
   const int space = whitespace(face, cp);
   if (space >= 0) return space;
   const Response r = select_response(face, cp);
@@ -428,11 +440,15 @@ static bool draw_han(FinFace face, uint32_t cp, bool serif) {
 }
 
 static bool outline(FinFace face, uint32_t cp) {
-  const bool serif = face.pack ? face.pack->serif : face.family >= FIN_LITERATA;
+  const bool serif = is_serif(face);
   if (han(cp)) return draw_han(face, cp, serif);
   unsigned flags = style(face);
   if (hangul(cp)) {
-    if (!krp_draw(&model.hangul, cp, &glyph.path, &glyph.temp.placement)) return false;
+    const FIHangul* bank = &model.hangul;
+#ifdef FIN_SERIF_HANGUL
+    if (serif) bank = &model.hangulSerif;
+#endif
+    if (!krp_draw(bank, cp, &glyph.path, &glyph.temp.placement)) return false;
   } else {
     const Response r = select_response(face, cp);
     return field_prepare(r.net, r.input, face, r.synthetic);

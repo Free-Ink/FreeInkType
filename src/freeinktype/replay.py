@@ -1,4 +1,4 @@
-"""Replay the six release recipes from portable inputs and check frozen outputs."""
+"""Replay the release recipes from portable inputs and check frozen outputs."""
 
 import json
 import sys
@@ -43,15 +43,23 @@ def readers(inputs, root, sanitize):
     fonts = inputs / "fonts"
     root.mkdir()
     extended = (*LATIN_BOOK, (0x370, 0x3FF), (0x1F00, 0x1FFF), (0x400, 0x52F))
-    recipes = [
-        ("Inter", {"regular": fonts / "Inter-regular.ttf"}, LATIN_BOOK, False),
-        ("Literata", {key: fonts / f"Literata-{key}.ttf" for key in STYLES}, LATIN_BOOK, True),
-        ("NotoSans", {"regular": fonts / "NotoSansExtended-regular.ttf"}, extended, False),
-    ]
-    for profile, (name, styles, ranges, serif) in zip(library.PROFILES, recipes, strict=True):
-        print(f"Training {name} and building {profile}", flush=True)
-        family = root / (name + ".inkpack")
-        write(family, styles, ranges, serif)
+    recipes = {
+        "small": ("Inter", {"regular": fonts / "Inter-regular.ttf"}, LATIN_BOOK, False),
+        "compact": ("Literata", {k: fonts / f"Literata-{k}.ttf" for k in STYLES}, LATIN_BOOK, True),
+        "precision": (
+            "NotoSans",
+            {"regular": fonts / "NotoSansExtended-regular.ttf"},
+            extended,
+            False,
+        ),
+    }
+    for profile in library.PROFILES:
+        family = None
+        if profile in recipes:
+            name, styles, ranges, serif = recipes[profile]
+            print(f"Training {name}", flush=True)
+            family = root / (name + ".inkpack")
+            write(family, styles, ranges, serif)
         library.build(profile, root / profile)
         library.verify(root / profile, font=family, sanitize=sanitize)
 

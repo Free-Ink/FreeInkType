@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from ..output import destination
+from .library import PROFILES
 
 
 def require_pack(path):
@@ -19,13 +20,15 @@ def add_commands(parser):
             required=name == "regular",
             help="TTF, OTF or a variable instance like font.ttf@wght=700",
         )
-    train.add_argument("--serif", action="store_true", help="Select the serif edge and Han models")
+    train.add_argument(
+        "--serif", action="store_true", help="Use serif forms for shared scripts where available"
+    )
     train.add_argument(
         "--scripts", default="latin", help="Comma-separated selections from latin,greek,cyrillic"
     )
     train.add_argument("-o", "--output", type=Path, required=True, help="New .inkpack file")
     build = commands.add_parser("build", help="Export a complete pre-trained C11 library")
-    build.add_argument("--profile", choices=["small", "compact", "precision"], default="small")
+    build.add_argument("--profile", choices=PROFILES, default="small")
     build.add_argument(
         "--hinted-ui",
         action="store_true",
