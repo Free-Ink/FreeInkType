@@ -4,6 +4,9 @@ common/NOTICE.md
 common/data/Han.snet
 common/data/Hangul.krp
 common/data/Marks.gpos
+common/hints/Menu.gpos
+common/hints/Menu.net
+common/hints/checksums.json
 common/include/FreeInkNeural.h
 common/library.json
 common/licenses/book-families.txt

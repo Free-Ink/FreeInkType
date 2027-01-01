@@ -1,5 +1,14 @@
 # Reader fonts
 
+The small profile draws 41,503 characters across ten families from 543 KB
+of model data. All ten work without installed files. The reference reader
+offers 15 sizes from 17 to 46 px. The runtime draws each size on demand.
+
+An optional [`.inkpack`](https://font.ink/#families) adds one family to the
+model. The [web converter](https://font.ink/convert/) produces standalone
+`.inkfont` outlines for the FreeInk SDK. To make a neural pack, use the
+[original TTF or OTF faces](#train-a-family).
+
 ## Build the library
 
 After [installing the CLI](../README.md#get-started), use a fresh output
@@ -19,11 +28,15 @@ cmake -S out/reader -B out/build
 cmake --build out/build
 ```
 
-The export includes `CMakeLists.txt`, `library.json`, `include/FreeInkNeural.h`,
+The default export includes `CMakeLists.txt`, `library.json`, `include/FreeInkNeural.h`,
 the C sources, notices, four binary assets and a manifest with their hashes.
 Use `add_subdirectory` and link `FreeInkNeural`, or place the export in a
 PlatformIO project's library directory. The generated C includes the four
 assets. **Do not also link the files under `data/`.**
+
+For [hinted monochrome menus](hinted-ui.md), add `--hinted-ui` to the build
+command. One scalable fit for Noto Sans adds 32,478 bytes of weights and
+kerning data. Keep menu widths separate from book widths in the cache.
 
 Choose a profile before compiling. All three expose the same families and
 character set. More space buys the reader a finer representation. The profile

@@ -22,7 +22,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def build(profile, out, *, quiet=False):
+def build(profile, out, *, quiet=False, hinted_ui=False):
     if profile not in PROFILES:
         raise ValueError("Unknown firmware profile")
     # The profile overrides some common sources. Never include local experiments.
@@ -30,6 +30,8 @@ def build(profile, out, *, quiet=False):
     for folder in ("common", f"profiles/{profile}"):
         for name in inventory:
             if not name.startswith(folder + "/"):
+                continue
+            if name.startswith("common/hints/") and not hinted_ui:
                 continue
             src = HERE / name
             if not src.is_file() or src.resolve() != src:
@@ -39,8 +41,7 @@ def build(profile, out, *, quiet=False):
             shutil.copyfile(src, dst)
     compiled = compile_edge_model.header((HERE / "edges.ecn").read_bytes())
     (out / "src/edge_table.h").write_text(compiled)
-    embed.generate(out, out / "src")
-    sizes = {name: (out / "data" / name).stat().st_size for name in embed.INPUTS}
+    sizes = embed.generate(out, out / "src", hinted_ui=hinted_ui)
     report = {
         "format": 1,
         "profile": profile,
@@ -60,13 +61,18 @@ def verify(library, *, font=None, sanitize=False, all_sizes=False):
 
     root = library.resolve()
     manifest = json.loads((root / "freeinktype.json").read_text())
+    match manifest:
+        case {"profile": str() as profile, "assets": dict() as assets}:
+            hinted_ui = "Menu.net" in assets
+        case _:
+            raise ValueError("Invalid library manifest")
     if font:
         if font.stat().st_size > LIMIT:
             raise ValueError("The pack exceeds one 128 KiB card slot")
         read_header(font.read_bytes())
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder)
-        expected = build(manifest["profile"], work / "expected", quiet=True)
+        expected = build(profile, work / "expected", quiet=True, hinted_ui=hinted_ui)
         if manifest != expected:
             raise ValueError("The library manifest differs from this CLI release")
         for folder in ("src", "include"):
@@ -84,6 +90,8 @@ def verify(library, *, font=None, sanitize=False, all_sizes=False):
         flags = ["-fsanitize=address,undefined", "-fno-sanitize-recover=all"] if sanitize else []
         if all_sizes:
             flags.append("-DFIT_ALL_SIZES")
+        if hinted_ui:
+            flags.append("-DFIT_HINTED_UI")
         sources = [root / k for k in expected["files"] if k.startswith("src/") and k.endswith(".c")]
         subprocess.run(
             [

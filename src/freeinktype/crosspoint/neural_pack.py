@@ -11,6 +11,8 @@ MAGIC = b"INKNET\0\1"
 STYLES = ("regular", "bold", "italic", "bolditalic")
 LIMIT = 128 * 1024
 HEADER = struct.Struct("<8sII2B2x4HI")
+KERN_PAIR = struct.Struct("<BBb")
+KERN_STEP = 2
 BASE = 0x120000
 STEP = 0x4000
 LATIN_BOOK = ((0x21, 0x024F), (0x1E00, 0x1EFF), (0x2010, 0x203F))
@@ -175,34 +177,54 @@ class Source:
         for i, a in enumerate(letters, 1):
             for j, b in enumerate(letters, 1):
                 diff = measure(a, b, True) - measure(a, b, False)
-                value = max(-128, min(127, round(diff / 2)))
+                value = max(-128, min(127, round(diff / KERN_STEP)))
                 if value:
-                    yield struct.pack("<BBb", i, j, value)
+                    yield KERN_PAIR.pack(i, j, value)
 
 
-def pair_table(sources, characters):
+def pair_data(sources, characters):
+    """Use the same classes and quantized adjustments for spacing and export."""
     # Latin accents use the class of their first decomposed letter.
     letters = sorted(c for c in characters if 33 <= c <= 126)
     classes = {c: i for i, c in enumerate(letters, 1)}
-    mapping = bytearray()
+    assignments = {}
     for c in sorted(characters):
         base = ord(unicodedata.normalize("NFD", chr(c))[0])
         if base in classes:
-            mapping.extend(struct.pack("<HBB", c, classes[base], classes[base]))
+            assignments[c] = classes[base]
+    return assignments, [b"".join(s.kern(letters)) if s else b"" for s in sources]
+
+
+def encode_pairs(assignments, adjustments):
+    mapping = b"".join(struct.pack("<HBB", c, i, i) for c, i in assignments.items())
     index = bytearray()
     pairs = bytearray()
-    for src in sources:
-        start = len(pairs) // 3
-        if src:
-            pairs.extend(b"".join(src.kern(letters)))
-        index.extend(struct.pack("<HH", start, len(pairs) // 3 - start))
+    for data in adjustments:
+        index.extend(struct.pack("<HH", len(pairs) // KERN_PAIR.size, len(data) // KERN_PAIR.size))
+        pairs.extend(data)
     size = 20 + len(mapping) + len(index) + len(pairs)
     return (
-        struct.pack("<4s4B4HI", b"GPOS", 2, 2, 1, 4, len(mapping) // 4, len(pairs) // 3, 0, 0, size)
+        struct.pack(
+            "<4s4B4HI",
+            b"GPOS",
+            2,
+            KERN_STEP,
+            1,
+            4,
+            len(assignments),
+            len(pairs) // KERN_PAIR.size,
+            0,
+            0,
+            size,
+        )
         + mapping
         + index
         + pairs
     )
+
+
+def pair_table(sources, characters):
+    return encode_pairs(*pair_data(sources, characters))
 
 
 def letters(intervals):

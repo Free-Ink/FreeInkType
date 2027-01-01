@@ -4,24 +4,23 @@ FreeInkType turns fonts into compact models for embedded displays. Train on
 your computer, then use the C runtime to draw each glyph as you need it.
 The device runs without Python, PyTorch or FreeType.
 
-## Choose an output
+## Choose a renderer
 
 | What you want | Where to start |
 | --- | --- |
-| Scalable multilingual text | [Build a C11 library](docs/reader.md#build-the-library) with ten book families and shared script models. Three storage profiles cover the same characters. |
-| A family to test in your project | [Load a sample pack](docs/reader.md#load-a-family) with four styles. |
-| Your own typeface | [Train an `.inkpack` family](docs/reader.md#train-a-family) from TTF or OTF files. Supply a regular face and optionally bold, italic and bold italic. |
-| Pixel-perfect monochrome text | [Train a fixed-size font](docs/watch.md) from existing system fonts. Verify every pixel, bearing and advance at each trained size. |
+| Multilingual text at preset sizes | [Embed the pretrained C11 reader model](docs/reader.md#build-the-library). The small profile draws 41,503 characters across ten families from 543 KB of model data. No font installation is required. |
+| More families for the reader model | [Load a sample](docs/reader.md#load-a-family) or [train an `.inkpack`](docs/reader.md#train-a-family) from TTF or OTF files. One pack adds up to four styles and reuses shared scripts. |
+| Exact pixels at fixed sizes | [Train a system font model](docs/watch.md) from existing bitmaps and optionally include menu translations in the device build. |
+| Scalable outlines | [Convert a TrueType face](https://font.ink/convert/) to a standalone `.inkfont` for the [FreeInk SDK outline renderer](https://github.com/Free-Ink/freeink-sdk/blob/main/libs/font/FreeInkNoto/CARD-FONTS.md). |
 
-For small screens where a single pixel can change a letter, the fixed-size
-model reproduces the source bitmaps exactly. For adjustable reading sizes,
-the scalable model learns a compact shape and reconstructs it at the requested
-size. Both draw from the character set you build into the model.
+The fixed-size model reproduces source bitmaps exactly. The scalable model
+reconstructs each character at the requested size. Fine details can differ
+from the original. Both draw from the character set built into the model.
 
-The small model includes 41,503 characters across ten families in 543 KB
-of model data. It needs no installed font files. Load an optional `.inkpack`
-to add a family. For fine detail at any scale, [convert a TrueType face](https://font.ink/convert/)
-and install the standalone `.inkfont` with the FreeInk SDK outline renderer.
+The [FreeInk Han outline file](https://font.ink/#outlines) used 89% less
+space than a TrueType subset covering the same 10,891 characters. This
+measurement applies to the regional Han format. Savings depend on the font.
+
 [Compare storage costs](https://font.ink/#font-cost)
 or [build the site locally](web/README.md).
 

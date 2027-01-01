@@ -13,7 +13,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from freeinktype.cli import main
-from freeinktype.crosspoint import fixture, library
+from freeinktype.crosspoint import fixture, library, neural_pack
 from freeinktype.crosspoint.neural_pack import LIMIT, read_header
 from freeinktype.output import destination
 from freeinktype.pebble import stock
@@ -291,6 +291,7 @@ class PortableTests(unittest.TestCase):
             report = library.build(name, self.root / name, quiet=True)
             self.assertEqual(report["model_bytes"], expected[name])
             self.assertEqual(len(report["assets"]), 4)
+            self.assertFalse((self.root / name / "hints").exists())
             self.assertTrue((self.root / name / "src/FreeInkNeuralData.inc").exists())
         stale = self.root / "small/src/stale.c"
         stale.write_text("void unused(void) {}")
@@ -301,6 +302,40 @@ class PortableTests(unittest.TestCase):
         (self.root / "small" / weights).write_bytes((self.root / "compact" / weights).read_bytes())
         with self.assertRaisesRegex(ValueError, "Changed library file"):
             library.verify(self.root / "small")
+
+    def test_menu_and_pack_share_kerning_classes(self):
+        class Source:
+            def kern(self, letters):
+                yield neural_pack.KERN_PAIR.pack(letters.index(65) + 1, letters.index(86) + 1, -20)
+
+        sources = [Source(), None, None, None]
+        codes = list(map(ord, "VÁAЖ"))
+        classes, pairs = neural_pack.pair_data(sources, codes)
+        self.assertEqual(classes, {65: 1, 86: 2, 193: 1})
+        self.assertEqual(pairs, [b"\x01\x02\xec", b"", b"", b""])
+        table = neural_pack.pair_table(sources, codes)
+        self.assertEqual(table, neural_pack.encode_pairs(classes, pairs))
+        self.assertEqual(table[5], 2)
+        self.assertEqual(table[-3:], pairs[0])
+
+    def test_hinted_menu_export(self):
+        out = self.root / "menu"
+        self.invoke("crosspoint", "build", "--hinted-ui", "-o", out)
+        report = json.loads((out / "freeinktype.json").read_text())
+        self.assertEqual(report["model_bytes"], 575028)
+        self.assertEqual(report["assets"]["Menu.net"], 30112)
+        self.assertEqual(report["assets"]["Menu.gpos"], 2366)
+        library.verify(out)
+        (out / "hints/Menu.net").write_bytes(b"invalid")
+        with self.assertRaisesRegex(ValueError, "Changed library file: hints/Menu.net"):
+            library.verify(out)
+
+    def test_invalid_export_assets(self):
+        manifest = self.root / "freeinktype.json"
+        for assets in (None, [], "Menu.net"):
+            manifest.write_text(json.dumps({"profile": "small", "assets": assets}))
+            with self.assertRaisesRegex(ValueError, "Invalid library manifest"):
+                library.verify(self.root)
 
     def test_neural_trainer_rejects_outline_filename(self):
         output = self.root / "Book.inkfont"

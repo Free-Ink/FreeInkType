@@ -1,5 +1,7 @@
 #include "FreeInkNeural.h"
 
+#include <string.h>
+
 #include "FreeInkNeuralData.inc"
 #include "coverage.h"
 #include "gpos_shaper.h"
@@ -11,6 +13,10 @@
 static struct {
   FieldModel books;
   GposTable marks;
+#ifdef FIN_HINTED_UI
+  FieldModel menu;
+  GposTable menuPairs;
+#endif
   SNModel han;
   FIHangul hangul;
   bool ready;
@@ -42,6 +48,12 @@ static struct {
 
 bool fin_open(void) {
   if (model.ready) return true;
+#ifdef FIN_HINTED_UI
+  if (!field_open(&model.menu, MENU, sizeof(MENU), true) ||
+      !gpos_open(&model.menuPairs, MENU_PAIRS, sizeof(MENU_PAIRS))) {
+    return false;
+  }
+#endif
   model.ready = field_open(&model.books, BOOKS, sizeof(BOOKS), false) &&
                 gpos_open(&model.marks, MARKS, sizeof(MARKS)) && model.marks.num_fonts == FIN_FAMILY_COUNT &&
                 krp_open(&model.hangul, HANGUL, sizeof(HANGUL)) && sn_open(&model.han, HAN, sizeof(HAN));
@@ -128,7 +140,20 @@ bool fin_ligature(FinFace face, uint32_t cp) {
          field_has(&model.books, key(face.family, 0, ligature_input(cp)));
 }
 
+#ifdef FIN_HINTED_UI
+// Size only enters the rasterizer. Each weight has one input per character.
+static uint32_t menu_input(FinFace face, uint32_t cp) {
+  if ((face.flags & ~FIN_BOLD) != FIN_MONO || face.family != FIN_NOTO_SANS || face.pack || cp > 0xffff) return 0;
+  const uint32_t input = FIRST_FACE + (style(face) << 16) + cp;
+  return field_has(&model.menu, input) ? input : 0;
+}
+#endif
+
 static Response select_response(FinFace face, uint32_t cp) {
+#ifdef FIN_HINTED_UI
+  const uint32_t menu = menu_input(face, cp);
+  if (menu) return (Response){&model.menu, menu, 0};
+#endif
   const unsigned request = style(face);
   if (cp - 0xfb00u < 5 && fin_ligature(face, cp)) {
     const unsigned native = face.family == FIN_ALEF ? request & FIN_BOLD : request;
@@ -186,6 +211,9 @@ int fin_advance(FinFace face, uint32_t cp) {
 
 int fin_kern(FinFace face, uint32_t left, uint32_t right) {
   if (!model.ready || face.family >= FIN_FAMILY_COUNT) return 0;
+#ifdef FIN_HINTED_UI
+  if (menu_input(face, left) && menu_input(face, right)) return gpos_kern(&model.menuPairs, 0, left, right);
+#endif
   if (face.pack) {
     const unsigned s = available(face.pack, style(face));
     const bool has_left = left < FACE_STEP && field_has(&face.pack->projection, key(0, s, left));
@@ -294,7 +322,88 @@ static unsigned regional_form(uint32_t cp, unsigned region) {
   return 0;
 }
 
+#ifdef FIN_HINTED_UI
+// Exclusive field mode, outside the weight, slant, mono and serif bits.
+enum { FIELD_HINTED = 16 };
+
+// Menu fields use the same pitch codes as books, shifted to finer design grids.
+enum { MENU_GRID_OFFSET = 16 };
+
+static int menu_scale(int units, int pixels, int grid) {
+  const int bias = units < 0 ? -grid / 2 : grid / 2;
+  return (units * pixels + bias) / grid;
+}
+
+static bool menu_prepare(uint32_t input, FinFace face) {
+  Field* f = &glyph.comp.parts[0];
+  if (field_generate(&model.menu, input, f) != 1) return false;
+  if ((unsigned)f->w > sizeof(glyph.workspace.prefix) / sizeof(*glyph.workspace.prefix)) return false;
+  f->grid += MENU_GRID_OFFSET;
+  // Snap both sides of the baseline independently. Keep one pixel before each letter.
+  const int x = menu_scale(f->x, face.pixels, f->grid);
+  const int y = menu_scale(f->y, face.pixels, f->grid);
+  const int bottom = menu_scale(f->y + f->h, face.pixels, f->grid);
+  const int width = menu_scale(f->w, face.pixels, f->grid);
+  glyph.bounds = (Region){x > 0 ? x : 1, y, width > 0 ? width : 1, bottom > y ? bottom - y : 1};
+  return true;
+}
+
+static void menu_draw(uint8_t* out, unsigned bytes) {
+  const Field* f = &glyph.comp.parts[0];
+  const Region box = glyph.bounds;
+  const int px = glyph.face.pixels;
+  const unsigned threshold = (f->grid * f->h + 1) / 2;
+  uint32_t* row = glyph.workspace.prefix;
+  unsigned peak = 0, best = 0;
+  memset(out, 0, bytes);
+  for (int y = 0; y < box.h; ++y) {
+    // Integrate the source rows that intersect this output row.
+    memset(row, 0, f->w * sizeof(*row));
+    int top = y * f->h;
+    const int bottom = top + f->h;
+    for (int line = top / box.h; top < bottom; ++line) {
+      int stop = (line + 1) * box.h;
+      if (stop > bottom) stop = bottom;
+      unsigned bit = line * f->w;
+      for (int k = 0; k < f->w; ++k, ++bit) {
+        if (f->bits[bit >> 3] & (1u << (bit & 7))) row[k] += stop - top;
+      }
+      top = stop;
+    }
+
+    // A common horizontal scale keeps equal stems the same weight.
+    int at = 0, col = 0;
+    for (int x = 0; x < box.w; ++x) {
+      const int right = (x + 1) * f->grid;
+      unsigned sum = 0;
+      while (at < right && col < f->w) {
+        const int edge = (col + 1) * px;
+        const int stop = edge < right ? edge : right;
+        sum += (stop - at) * row[col];
+        if (stop == edge) ++col;
+        at = stop;
+      }
+      const unsigned i = y * box.w + x;
+      if (sum > peak) {
+        peak = sum;
+        best = i;
+      }
+      if (sum >= threshold) out[i >> 2] |= 0xc0u >> (2 * (i & 3));
+    }
+  }
+  // A tiny mark may cover less than half of every pixel.
+  if (peak < threshold) out[best >> 2] |= 0xc0u >> (2 * (best & 3));
+}
+#endif
+
 static bool field_prepare(const FieldModel* net, uint32_t input, FinFace face, unsigned synthetic) {
+#ifdef FIN_HINTED_UI
+  if (net == &model.menu) {
+    glyph.fieldFlags = FIELD_HINTED;
+    glyph.field = menu_prepare(input, face);
+    return glyph.field;
+  }
+#endif
   glyph.fieldFlags = synthetic | (face.flags & FIN_MONO);
   glyph.field = field_layout(net, input, &glyph.comp, face.pixels, synthetic, &glyph.bounds);
   if (glyph.field && net->installed && face.pack->serif) glyph.comp.parts[0].scalar += 20 * FACE_STEP;
@@ -379,6 +488,12 @@ int fin_draw(FinFace face, uint32_t cp, uint8_t* out, size_t capacity) {
   const unsigned bytes = ((unsigned)b.w * b.h + 3) / 4;
   if (!bytes) return 0;
   if (!out || bytes > capacity) return -1;
+#ifdef FIN_HINTED_UI
+  if (glyph.field && glyph.fieldFlags == FIELD_HINTED) {
+    menu_draw(out, bytes);
+    return (int)bytes;
+  }
+#endif
   if (glyph.field) return field_render(&glyph.comp, &b, face.pixels, glyph.fieldFlags, out, bytes, &glyph.workspace);
   const bool mono = face.flags & FIN_MONO;
   if (!scan_ready(&glyph.path, face.pixels, 0, 0, out, bytes, &glyph.bounds, &glyph.temp.scan, mono)) return -1;

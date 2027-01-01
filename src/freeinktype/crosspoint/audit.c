@@ -113,9 +113,64 @@ static void distinct(FinFace face, unsigned a, unsigned b, uint8_t secondRegion)
   assert(n != second || memcmp(original, raster, n) != 0);
 }
 
+#ifdef FIT_HINTED_UI
+static bool ink(unsigned i) { return (raster[i / 4] >> (6 - 2 * (i % 4))) & 3; }
+
+static void hinted_ui(void) {
+  for (unsigned px = 15; px <= 46; ++px) {
+    for (unsigned bold = 0; bold <= 1; ++bold) {
+      FinFace f = {.family = FIN_NOTO_SANS, .pixels = px, .flags = FIN_MONO | bold};
+      // Both upright stems follow the width measured in the reference TTFs.
+      const unsigned stem = bold ? (px + 3) / 6 : (5 * px + 18) / 36;
+      for (const char* c = "FP"; *c; ++c) {
+        FinBounds b;
+        assert(fin_bounds(f, *c, &b) && b.width > stem && b.height >= 10);
+        draw(f, *c);
+        for (unsigned y = 0; y < b.height; ++y) {
+          for (unsigned x = 0; x < stem; ++x) assert(ink(y * b.width + x));
+        }
+        assert(!ink((b.height - 1) * b.width + stem));
+        if (*c == 'P') assert(!ink((b.height / 3) * b.width + b.width / 2));
+      }
+      // The dot must stay separate even in the fi ligature.
+      const unsigned dotted[] = {'i', 'j', 0xfb01};
+      for (unsigned i = 0; i < sizeof dotted / sizeof *dotted; ++i) {
+        FinBounds b;
+        assert(fin_bounds(f, dotted[i], &b) && b.width >= 2);
+        draw(f, dotted[i]);
+        unsigned runs = 0;
+        bool prev = false;
+        for (unsigned y = 0; y < b.height; ++y) {
+          const bool on = ink(y * b.width + b.width - 2);
+          if (on && !prev) ++runs;
+          prev = on;
+        }
+        assert(runs == 2);
+      }
+      distinct(f, 0x1eb1, 0x1eb3, FIN_DEFAULT);
+      assert(fin_kern(f, 'A', 'V') == -40 && fin_kern(f, 'K', ':') == 0);
+      for (unsigned d = '1'; d <= '9'; ++d) assert(fin_advance(f, d) == fin_advance(f, '0'));
+    }
+  }
+  // Probe sizes outside the fitting range. The model and metrics stay the same.
+  FinFace small = {.family = FIN_NOTO_SANS, .pixels = 13, .flags = FIN_MONO};
+  FinFace large = small;
+  large.pixels = 64;
+  FinBounds a, b;
+  assert(fin_bounds(small, 'P', &a) && fin_bounds(large, 'P', &b));
+  assert(fin_advance(small, 'P') == fin_advance(large, 'P'));
+  assert(b.width > 4 * a.width && b.height > 4 * a.height);
+  draw(small, 'P');
+  draw(large, 'P');
+}
+#endif
+
 static void builtin(void) {
   assert(!fin_covers(65));
   assert(fin_open() && fin_open());
+#ifdef FIT_HINTED_UI
+  hinted_ui();
+#endif
   FinFace face = {.family = FIN_INTER, .pixels = 29};
   assert(!fin_covers(0x110000) && !fin_covers(0xd800) && !fin_covers(0x84e00));
   assert(!fin_covers(16) && !fin_covers(20));

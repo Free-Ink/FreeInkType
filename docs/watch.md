@@ -1,5 +1,10 @@
 # PebbleOS system fonts
 
+The watch build uses a fixed-size model for its system fonts. It preserves
+the pixels and spacing of the source bitmaps. The build takes a model
+directory or a board kit. Reader `.inkpack` families and SDK `.inkfont`
+outlines are separate formats.
+
 Use a normal PebbleOS build for the board you intend to support. The
 trainer reads its resolved font resources, including the internal emergency
 font. It never needs to load a Python object from the build or to find an
@@ -54,11 +59,15 @@ Emery retains its original palette emoji. Older boards keep monochrome
 bitmaps. Basalt needs Flint's monochrome masters to fill missing menu icons.
 Add `--emoji-dir inputs/stock/flint/fonts` on that board.
 
-| Platform | Original unique characters | With additions | Exact targets | Built-in menu choices including English |
+| Platform | Original unique characters | With additions | Exact targets | Menu locales added |
 | --- | ---: | ---: | ---: | ---: |
-| Flint | 1,833 | 2,701 | 16,059 | 17 |
-| Basalt | 585 | 990 | 9,834 | 9 |
-| Emery | 1,833 | 3,528 | 17,795 | 20 |
+| Basalt | 585 | 990 | 9,834 | 8 |
+| Flint | 1,833 | 2,701 | 16,059 | 16 |
+| Emery | 1,833 | 3,528 | 17,795 | 19 |
+
+English was already built in. The added locales include regional variants
+and partial translations. See the [matched builds](reproducing.md#matched-watch-builds)
+for app and resource sizes.
 
 Unique characters count the union of Unicode numbers across system faces,
 including symbols. Targets count separate character, size and face
@@ -72,7 +81,7 @@ combinations. The emergency fallback shares Gothic 14. Counts come from
 * Emery adds Japanese, Simplified Chinese and Traditional Chinese to the
   Flint selection.
 
-These are menu locales. Two French locales count separately. A menu can
+Two French locales count separately. A menu can
 include English fallback strings. The translated entries come from the
 selected pack release, including a partial legacy Bulgarian catalogue.
 The additions include Hebrew on all three boards, selected kana on Flint
@@ -106,9 +115,15 @@ generated weights. Regenerate the set if a source or the trainer changes.
 
 ## Use the result
 
-In a PebbleOS tree with the opt-in integration, set `FREEINK_SYSTEM_DIR`
-to the absolute model directory. Use a different build directory from
-the stock build.
+If you have the prebuilt board kit, you can skip training. In a PebbleOS
+tree with the opt-in integration, pass
+`-DFREEINK_SYSTEM_ZIP:FILEPATH=/absolute/path/to/FreeInkType-Pebble-0.1.0.zip`
+when configuring the build. CMake checks the ZIP against its pinned
+checksum and extracts the files for the selected board.
+
+For a custom model, set `FREEINK_SYSTEM_DIR` to the absolute model directory.
+Choose only one of these options. Use a separate build directory for the
+stock firmware.
 
 ```sh
 pbl -b build-fit configure --board asterix -DCONFIG_RELEASE=y \

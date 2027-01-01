@@ -26,6 +26,11 @@ def add_commands(parser):
     train.add_argument("-o", "--output", type=Path, required=True, help="New .inkpack file")
     build = commands.add_parser("build", help="Export a complete pre-trained C11 library")
     build.add_argument("--profile", choices=["small", "compact", "precision"], default="small")
+    build.add_argument(
+        "--hinted-ui",
+        action="store_true",
+        help="Include the scalable Noto Sans fit for monochrome menus",
+    )
     build.add_argument("-o", "--output", type=Path, required=True, help="New library directory")
     verify = commands.add_parser("verify", help="Compile and exercise the exported C library")
     verify.add_argument("library", type=Path)
@@ -65,7 +70,7 @@ def run(args):
         from .library import build
 
         with destination(args.output) as out:
-            build(args.profile, out)
+            build(args.profile, out, hinted_ui=args.hinted_ui)
         print(f"Wrote {args.output}")
     else:
         from .library import verify
